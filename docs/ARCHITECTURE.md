@@ -1,0 +1,62 @@
+# LocalPulse architecture
+
+LocalPulse is a local API workbench for developers who want to keep request
+collections beside their code, review changes in Git, and work without an
+account. The browser edits drafts; a local Node service owns disk access
+and outbound HTTP. There is no database or mandatory remote service.
+
+## Boundaries
+
+| Package | Owns | Depends on |
+| --- | --- | --- |
+| `@localpulse/shared` | Versioned data validation, variable resolution, cURL import and snippet generation, response type inference | No filesystem, network, or React |
+| `@localpulse/server` | Local HTTP API, outbound request execution, YAML workspace, local history, optional diagnosis | Shared contracts and Node |
+| `@localpulse/web` | Collection tree and environment selector, request editor, response inspector | Shared contracts and same-origin `/api` |
+
+Use npm workspaces, TypeScript, Vitest, React, Vite and Tailwind. The
+development server binds to loopback and Vite forwards `/api` locally.
+For the final local distribution, Node also serves the built workbench
+so the client and API use one origin. Packages remain private; Vite and
+the server bundler consume the shared TypeScript entry directly.
+
+## Workspace format
+
+Under a locally configured workspace root, a collection is a directory
+with `collection.yaml` metadata. Nested directories group request files.
+Environment documents live in `environments/`; history and secret values
+are separate local data, excluded from Git. Collection metadata does not
+duplicate the filesystem tree. Use UTF-8, ordered arrays for editable
+headers and query parameters, and no generated timestamps in tracked
+documents. Use stable key order and atomic replacement when writing YAML.
+
+The first contract is version 1. A request includes `version`, `name`,
+`method`, `url`, `query`, `headers`, `auth`, and `body`; an environment
+has named string variables or secret references. Disabled rows and
+duplicate keys round-trip. Auth and body use discriminated variants. JSON
+body source remains text so invalid drafts can be edited and reported
+before sending. YAML parsing and HTTP execution are separate from this
+shape validation. Real credentials belong in local secret values; share
+placeholders such as `{{token}}` in tracked requests.
+
+## Request flow and trust boundary
+
+1. The workbench loads YAML documents through the local API and edits
+   the resulting draft.
+2. Send validates input, resolves the selected environment, and materializes
+   auth, query, headers, and body. Missing variables and cycles are errors.
+3. The local runner executes one explicit HTTP(S) request, allows the user
+   to reach their local development services, and reports response status,
+   headers, elapsed time and received body bytes. Bound request and response
+   sizes and time; default to manual redirects.
+4. The inspector shows text or formatted JSON and can generate code and
+   types locally. History stores bounded metadata with credentials, query
+   values, and bodies omitted.
+5. Optional diagnosis requires an explicit provider configuration and
+   a separate opt-in before automatic 4xx/5xx diagnosis. Show what is sent
+   and omit authorization, local secrets and bodies by default.
+
+Keep the service loopback-only. Before exposing workspace or outbound
+routes, restrict Host and Origin, require a per-process token for API
+actions, and avoid wildcard CORS. Workspace paths must be relative;
+validate containment and reject symlinks, traversal and conflicting
+renames. Test against ephemeral local servers and temporary directories.

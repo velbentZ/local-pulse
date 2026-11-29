@@ -1,0 +1,49 @@
+# LocalPulse implementation plan
+
+**Goal:** Deliver a local workbench that loads, edits, runs and saves API requests.
+
+**Architecture:** Three npm workspaces, with pure contracts and engines in
+shared, filesystem and HTTP in server, and workbench state and interaction
+in web. See [architecture](ARCHITECTURE.md).
+
+**Stack:** Node 22.12+, npm, TypeScript, Vitest, React, Vite, Tailwind,
+Zod and YAML. Keep files below roughly 300–400 lines and split by responsibility.
+
+For each item: write failing unit and integration tests where the feature
+crosses a boundary; implement; run `npm run verify` (full Vitest suite,
+all workspace `tsc --noEmit` checks, production builds); update
+[progress](PROGRESS.md), commit, and push. Roughly every two items, push a
+precise handoff and launch the next top-level T3 thread.
+
+| Done | ID | Module and boundary | Acceptance evidence |
+| --- | --- | --- | --- |
+| [x] | 01 | Workspace: root scripts, server `createApp()`, React entry | Real local HTTP health endpoint; React root renders; production artifacts build |
+| [ ] | 02 | Shared version 1 request, collection and environment schemas | Reject unknown versions and malformed variants; read and write YAML with templated URLs and ordered duplicate rows |
+| [ ] | 03 | Shared variable resolver and request materialization | Resolve nested references across URL/rows/auth/body; report missing and cyclic variables; preserve encoded duplicate query keys and reject malformed JSON at send resolution |
+| [ ] | 04 | Shared shell-free cURL import and cURL/fetch/axios export | Parse quotes, multiline input, flags, query and bodies; reject unsupported file/substitution flags; representative round trips preserve materialized requests |
+| [ ] | 05 | Shared JSON inference and TS/Go/Pydantic emitters | Nested arrays/objects, null, optional fields, invalid identifiers and name collisions; generated outputs checked with language tooling where available |
+| [ ] | 06 | Local API boundary and single-request HTTP runner | Real local upstream validates auth/body/query, metrics, timeouts and size limits; reject bad origin/host, unsafe schemes and automatic redirects |
+| [ ] | 07 | Collection/request YAML file store and CRUD API | Temp workspace CRUD/rename, stable serialization, collision, traversal, symlink and corrupt YAML cases |
+| [ ] | 08 | Environment storage, secret resolution and local history | Temp workspace environment selection; secret resolution without exposing values in reads or history; bounded history across restart |
+| [ ] | 09 | Workbench shell, collection tree, environment picker and history | Interactions against real or integration test API, selection and loading/error/empty states |
+| [ ] | 10 | Request builder and import/export dialogs | Edit method, URL, query, headers, auth and JSON/form/raw; import cURL and export snippets; save and send local request |
+| [ ] | 11 | Response inspector and JSONPath | Status/time/size, headers, expandable and highlighted JSON, raw fallback, safe filtering and type export |
+| [ ] | 12 | Optional AI diagnosis | Disabled startup remains local; mocked local provider validates opt-in, redaction, error handling and 4xx/5xx triggers |
+| [ ] | 13 | Distribution, example workspace, README and regression | Clean checkout installs, starts both packages, loads the example and sends a request to a local fixture without a cloud account |
+
+### First handoff interfaces
+
+- Item 01: `createApp(): http.Server` handles `GET /api/health` with
+  `{status: "ok"}`; default development addresses are
+  `127.0.0.1:5173` and `127.0.0.1:4310`. Vitest exercises the HTTP
+  handler and renderable React shell; check that production builds both.
+- Item 02: export `requestSchema`, `collectionSchema`,
+  `environmentSchema` and inferred document types from
+  `@localpulse/shared`. Keep schema modules in `packages/shared/src`;
+  put unit and YAML round-trip tests in `packages/shared/test`.
+- Item 03: accept the request and string variable map produced by selected
+  environment and secret lookup; remain pure and separate interpolation
+  from wire formatting. Before implementation record exact public
+  signatures and targeted RED cases in the checkpoint.
+- Item 04: no shell subprocess, filesystem reads or network. Snippet
+  generation consumes the same materialized request the server will send.

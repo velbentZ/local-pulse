@@ -1,0 +1,14 @@
+{
+  "name": "@localpulse/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "node dist/main.mjs",
+    "typecheck": "tsc --noEmit",
+    "build": "esbuild src/main.ts --bundle --platform=node --target=node22 --format=esm --outfile=dist/main.mjs"
+  },
+  "dependencies": { "@localpulse/shared": "0.1.0" },
+  "devDependencies": { "esbuild": "^0.28.2", "tsx": "^4.23.15" }
+}
