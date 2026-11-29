@@ -186,3 +186,38 @@
   across restart, malformed history and blocked secret symlinks.
 - Next: item 09 (workbench shell, collection tree, environment picker
   and history), followed by 10 (request builder and import/export).
+
+## Phase 4 handoff
+
+- Repository: [velbentZ/local-pulse](https://github.com/velbentZ/local-pulse)
+  in the project root on `main` tracking `origin/main`.
+- Completed 01–08. Item 07 implementation:
+  `1052e132bb636995be3976ccf5093c44c278c7ca`.
+  Latest implementation (08): `1f150c6c231b56bf65a530990afcbcfb312f5d6d`.
+  This documentation checkpoint follows it; verify `git rev-parse HEAD`
+  against `git ls-remote origin refs/heads/main`.
+- At item 08, `npm run verify` passed 122 tests across 17 files, all 3
+  TypeScript checks and all 3 builds. This included the Go and Pydantic
+  runtime checks. The storage tests cover real loopback HTTP, stable YAML,
+  invalid/colliding paths, symlink handling, literal secret expansion and
+  durable history with a cap of 100 entries.
+- Begin item 09 and then 10 from [PLAN.md](PLAN.md). The frontend is still
+  a shell. Use the API paths and JSON conventions in [ARCHITECTURE.md](ARCHITECTURE.md).
+  The collection index provides sorted group paths (including empty
+  groups) and request paths, with metadata or an invalid marker. The
+  environment index provides IDs and names; the history index contains
+  completed-response metrics only. A send accepts a v1 request draft,
+  optional `environment` ID, and optional `timeoutMs`. The upstream
+  result may include `historyRecorded: false` if local recording failed.
+- Use relative `/api` URLs. Bootstrap the per-process token with
+  `GET /api/session` and `X-LocalPulse-Bootstrap: 1`; keep it in memory
+  and include `X-LocalPulse-Token` on protected requests. Keep Vite's
+  Host preservation and disabled CORS. Collection/request/environment
+  filenames are safe lowercase IDs; the document name is independent
+  of its path. `LOCALPULSE_WORKSPACE` selects the workspace root.
+- Preserve the shared/server/web split. Secret values stay in the ignored
+  `secrets.local.yaml` file and are resolved on the server during sends.
+  Use shared cURL import/export and interpolation; keep code export local
+  and use unresolved placeholders for secret references. No AI setup is
+  needed for local use. Continue 11–13 after 09 and 10. Test first, run the
+  full verification, and commit/push each item before the next checkpoint.
