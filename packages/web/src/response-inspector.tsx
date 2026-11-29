@@ -68,6 +68,12 @@ export function ResponseInspector({ result }: { result: SendResult }) {
       <h3>{bodyEncoding === 'base64' ? 'Base64 body' : 'Raw body'}</h3>
       <pre className="response-body" tabIndex={0} role="region" aria-label="Response body"><code>{body}</code></pre>
     </> : <p className="muted">No response body.</p>}
+    {result.diagnosis && <section className="response-diagnosis" aria-label="AI diagnosis">
+      <h3>AI diagnosis</h3>
+      {result.diagnosis.kind === 'advice' ? <p>{result.diagnosis.text}</p>
+        : <p className="muted">{result.diagnosis.kind === 'not_configured'
+          ? 'No AI provider is configured.' : 'The AI provider could not return advice.'}</p>}
+    </section>}
     {showTypes && json !== undefined && <ResponseTypesDialog value={json} onDismiss={() => setShowTypes(false)} />}
   </section>;
 }

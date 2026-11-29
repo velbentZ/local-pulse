@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import type { Server } from 'node:http';
 import { resolve } from 'node:path';
+import type { DiagnosisConfig } from './diagnosis.js';
 import { reply } from './api-response.js';
 import { isEnvironmentRoute, serveEnvironments, serveHistory } from './environment-route.js';
 import { createLocalAccess, singleHeader } from './local-access.js';
@@ -11,7 +12,7 @@ import { WorkspaceQueue } from './workspace/files.js';
 import { HistoryStore } from './workspace/history.js';
 import { WorkspaceStore } from './workspace/store.js';
 
-export function createApp(options: { developmentHost?: string; workspaceRoot?: string } = {}): Server {
+export function createApp(options: { developmentHost?: string; workspaceRoot?: string; diagnosis?: DiagnosisConfig } = {}): Server {
   const access = createLocalAccess(options.developmentHost);
   const root = resolve(options.workspaceRoot ?? '.localpulse');
   const queue = new WorkspaceQueue();
@@ -43,7 +44,7 @@ export function createApp(options: { developmentHost?: string; workspaceRoot?: s
       if (!access.authenticates(request)) {
         reply(response, 401, { error: 'Local API token required' }, true);
       } else if (send) {
-        void sendRequest(request, response, environments, history);
+        void sendRequest(request, response, environments, history, options.diagnosis);
       } else if (collection) {
         void serveCollections(request, response, workspace);
       } else if (environment) {

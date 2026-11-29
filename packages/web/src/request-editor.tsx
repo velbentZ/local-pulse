@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import type { MutableRefObject } from 'react';
 import type { RequestDocument, SendResult } from '@localpulse/shared';
 import { api } from './api';
@@ -23,6 +23,8 @@ export type EditorContext = {
 export function RequestEditor({ initial, initialLocation, context }: {
   initial?: RequestDocument; initialLocation?: RequestLocation; context: EditorContext;
 }) {
+  const diagnosisId = useId();
+  const [diagnose, setDiagnose] = useState(false);
   const [draft, setDraft] = useState(initial ?? newDraft);
   const [location, setLocation] = useState(initialLocation);
   const [dialog, setDialog] = useState<'import' | 'export' | 'save'>();
@@ -84,7 +86,9 @@ export function RequestEditor({ initial, initialLocation, context }: {
       setResponse(undefined);
       setExchange(value => value + 1);
       const request = validateDraft(draft);
-      const result = await api.send({ request, ...(context.environment ? { environment: context.environment } : {}) });
+      const result = await api.send({
+        request, ...(context.environment ? { environment: context.environment } : {}), ...(diagnose ? { diagnose: true } : {}),
+      });
       setResponse(result);
       context.onSent();
     }, setError);
@@ -101,6 +105,16 @@ export function RequestEditor({ initial, initialLocation, context }: {
         else { setSaveError(''); setDialog('save'); }
       }}>Save request</button>
       <button type="button" className="primary" disabled={!!pending} onClick={send}>Send</button>
+    </div>
+    <div className="diagnosis-option">
+      <label htmlFor={diagnosisId}>
+        <input id={diagnosisId} name="diagnose" type="checkbox" checked={diagnose} disabled={!!pending}
+          aria-describedby={diagnosisId + '-help'} onChange={event => setDiagnose(event.target.checked)} />
+        Diagnose HTTP errors with AI
+      </label>
+      <p className="muted" id={diagnosisId + '-help'}>
+        For 4xx or 5xx responses, the configured provider receives only the HTTP method and status code.
+      </p>
     </div>
     {pending && !dialog && <p role="status">{pending === 'send' ? 'Sending…' : 'Saving…'}</p>}
     {notice && <p role="status">{notice}</p>}

@@ -28,7 +28,7 @@ precise handoff and launch the next top-level T3 thread.
 | [x] | 09 | Workbench shell, collection tree, environment picker and history | Interactions against real or integration test API, selection and loading/error/empty states |
 | [x] | 10 | Request builder and import/export dialogs | Edit method, URL, query, headers, auth and JSON/form/raw; import cURL and export snippets; save and send local request |
 | [x] | 11 | Response inspector and JSONPath | Status/time/size, headers, expandable and highlighted JSON, raw fallback, safe filtering and type export |
-| [ ] | 12 | Optional AI diagnosis | Disabled startup remains local; mocked local provider validates opt-in, redaction, error handling and 4xx/5xx triggers |
+| [x] | 12 | Optional AI diagnosis | Disabled startup remains local; mocked local provider validates opt-in, redaction, error handling and 4xx/5xx triggers |
 | [ ] | 13 | Distribution, example workspace, README and regression | Clean checkout installs, starts both packages, loads the example and sends a request to a local fixture without a cloud account |
 
 ### First handoff interfaces
@@ -133,3 +133,9 @@ precise handoff and launch the next top-level T3 thread.
     markup. Make JSON a lazy disclosure tree; JSONPath is a bounded child
     selector and type generation uses the entire parsed response. Start
     each exchange with a fresh inspector.
+
+12. Accept diagnosis opt-in on a send and check the completed HTTP
+    status before contacting the configured provider. Build a payload
+    from an allowlisted method and integer status, independent of the
+    request URL, headers, environment and bodies. Keep the HTTP result
+    and history independent of provider success.

@@ -78,7 +78,8 @@ test('imports a draft, keeps secret references unresolved in snippets, then save
       if (++sendAttempts === 2) return reply({ error: 'Upstream timed out' }, 504);
       sent = JSON.parse(String(init?.body));
       return reply({ status: 422, statusText: 'Unprocessable Content', headers: [], elapsedMs: 18,
-        sizeBytes: 5, body: 'error', bodyEncoding: 'utf8', historyRecorded: false });
+        sizeBytes: 5, body: 'error', bodyEncoding: 'utf8', historyRecorded: false,
+        ...(sendAttempts === 3 ? { diagnosis: { kind: 'advice', text: 'Check the request body schema.' } } : {}) });
     }
     throw new Error(path);
   });
@@ -127,6 +128,13 @@ test('imports a draft, keeps secret references unresolved in snippets, then save
     expect(host.textContent).toContain('Upstream timed out');
     expect(host.querySelector('[aria-label="Latest response"]')).toBeNull();
     expect(historyReads).toBe(2);
+    const diagnosis = host.querySelector<HTMLInputElement>('input[name="diagnose"]')!;
+    expect(diagnosis.checked).toBe(false);
+    await act(async () => diagnosis.click());
+    expect(transport.mock.calls.filter(([path]) => path === '/api/send')).toHaveLength(2);
+    await click('Send');
+    expect(sent).toMatchObject({ diagnose: true });
+    expect(host.textContent).toContain('Check the request body schema.');
   } finally {
     await act(async () => root.unmount());
     host.remove();

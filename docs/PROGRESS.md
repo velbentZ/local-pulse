@@ -291,3 +291,15 @@
   runtime checks. Coverage includes JSONPath grammar and limits, response
   rendering and all three export options.
 - Next: item 12 (optional provider diagnosis for opted-in HTTP failures).
+
+- Item 12 complete: optional OpenAI-compatible diagnosis is off in each
+  editor until enabled. Only an opted-in HTTP 400–599 exchange can call
+  the server-configured provider. The provider receives an allowlisted
+  method and status code; advice or failure remains separate from the
+  delivered response and is not persisted.
+- Verification: `npm run verify` passed 136 tests in 24 files, all three
+  TypeScript checks and all three production builds, including Go and
+  Pydantic runtime checks. A real loopback provider fixture verifies
+  opt-in, redaction, error handling and no redirect following.
+- Next: item 13 (distribution, example workspace, README, clean-checkout
+  regression against a local fixture).

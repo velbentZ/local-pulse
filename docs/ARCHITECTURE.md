@@ -52,8 +52,8 @@ placeholders such as `{{token}}` in tracked requests.
    types locally. History stores bounded metadata with credentials, query
    values, and bodies omitted.
 5. Optional diagnosis requires an explicit provider configuration and
-   a separate opt-in before automatic 4xx/5xx diagnosis. Show what is sent
-   and omit authorization, local secrets and bodies by default.
+   a separate opt-in before automatic 4xx/5xx diagnosis. Show what is sent:
+   only an allowlisted method and the numeric response status.
 
 Keep the service loopback-only. Before exposing workspace or outbound
 routes, restrict Host and Origin, require a per-process token for API
@@ -213,3 +213,21 @@ names, nonnegative indices and wildcards. It uses own properties only,
 limits paths to 32 steps and intermediate results to 1,000 matches, and
 does not evaluate scripts or support recursive descent. Type export calls
 the shared generator on the full response JSON, independent of filtering.
+
+## Optional AI diagnosis
+
+Set `LOCALPULSE_AI_BASE_URL` (e.g. `http://127.0.0.1:11434/v1`) and
+`LOCALPULSE_AI_MODEL` on the server process. Set `LOCALPULSE_AI_API_KEY`
+only if the provider requires bearer authentication. The server appends
+`/chat/completions` to the base URL and permits HTTPS or loopback HTTP.
+No provider is contacted until the workbench user enables diagnosis and
+sends a request that receives an HTTP 400–599 response. The checkbox
+starts off in each request editor and is not persisted.
+
+Only a standard HTTP method (or `OTHER`) and the numeric status are sent
+as diagnostics context. The provider never receives target URLs, request
+or response headers and bodies, reason phrases, session tokens, or local
+secrets. Advice is necessarily general with that limited context. The
+provider call has an 8-second deadline, a bounded response, and no
+redirects. Missing configuration or provider errors are reported beside
+the preserved response. Diagnosis is not persisted to history.

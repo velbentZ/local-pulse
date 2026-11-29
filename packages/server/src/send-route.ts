@@ -1,5 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { materializeRequest, sendRequestSchema } from '@localpulse/shared';
+import { diagnoseFailure } from './diagnosis.js';
+import type { DiagnosisConfig } from './diagnosis.js';
 import { ApiBodyError, readJson, reply } from './api-response.js';
 import { HttpRunError, runHttpRequest } from './http-runner.js';
 import { singleHeader } from './local-access.js';
@@ -13,6 +15,7 @@ const runStatus = {
 
 export async function sendRequest(
   request: IncomingMessage, response: ServerResponse, environments: EnvironmentStore, history: HistoryStore,
+  diagnosisConfig?: DiagnosisConfig,
 ) {
   const type = singleHeader(request, 'content-type')?.split(';', 1)[0]?.trim().toLowerCase();
   if (type !== 'application/json') {
@@ -37,15 +40,19 @@ export async function sendRequest(
       return;
     }
     const result = await runHttpRequest(wire, { timeoutMs: validated.data.timeoutMs, signal: controller.signal });
+    let historyRecorded: false | undefined;
     try {
       await history.append(result);
     } catch {
-      // The upstream request already ran. Preserve its result if only the
-      // local history failed, so the caller does not retry the request.
-      reply(response, 200, { ...result, historyRecorded: false });
-      return;
+      // The upstream already ran, so a history failure is part of the result.
+      historyRecorded = false;
     }
-    reply(response, 200, result);
+    const diagnosis = validated.data.diagnose === true
+      ? await diagnoseFailure(diagnosisConfig, wire.method, result.status, controller.signal)
+      : undefined;
+    reply(response, 200, {
+      ...result, ...(historyRecorded === false ? { historyRecorded } : {}), ...(diagnosis ? { diagnosis } : {}),
+    });
   } catch (error: unknown) {
     if (error instanceof HttpRunError) {
       reply(response, runStatus[error.code], { error: error.message, code: error.code });

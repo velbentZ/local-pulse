@@ -121,3 +121,11 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
 .json-string { color: #226443; }
 .json-number { color: #8b390e; }
 .json-boolean, .json-literal { color: #713c85; }
+
+.diagnosis-option { font-size: .85rem; }
+.diagnosis-option label { display: inline-flex; align-items: center; gap: .55rem; min-block-size: 3rem; cursor: pointer; }
+.diagnosis-option input { accent-color: var(--accent); }
+.diagnosis-option label:has(:disabled) { opacity: .6; cursor: default; }
+.response-diagnosis { padding: .75rem; margin-top: .8rem; border-inline-start: .2rem solid var(--accent); background: var(--panel); }
+.response-diagnosis h3 { font-weight: 600; margin-bottom: .3rem; }
+.response-diagnosis p { white-space: pre-wrap; }

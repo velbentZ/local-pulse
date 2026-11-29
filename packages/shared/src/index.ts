@@ -17,6 +17,6 @@ export { generateResponseTypes } from './json-types/index.js';
 export type { ResponseTypeFormat } from './json-types/index.js';
 export { isHttpToken, parseHttpUrl, validHeaderValue } from './materialize.js';
 export { maxHttpTimeoutMs, sendRequestSchema } from './http-run.js';
-export type { HttpRunResult, SendRequest, SendResult } from './http-run.js';
+export type { DiagnosisResult, HttpRunResult, SendRequest, SendResult } from './http-run.js';
 export { historySchema, maxHistoryEntries, type HistoryEntry, type RequestHistory } from './history.js';
 export { selectJsonPath } from './json-path.js';
