@@ -60,3 +60,23 @@ routes, restrict Host and Origin, require a per-process token for API
 actions, and avoid wildcard CORS. Workspace paths must be relative;
 validate containment and reject symlinks, traversal and conflicting
 renames. Test against ephemeral local servers and temporary directories.
+
+## Request import and snippets
+
+Import accepts one POSIX-style pasted HTTP(S) cURL command. It supports
+`--url`, `-X/--request`, `-H/--header`, `-u/--user`, `--basic`,
+`-G/--get`, `-I/--head`, `-d/--data`, `--data-ascii`, `--data-raw`,
+`--data-binary`, `--data-urlencode`, and `--json` with inline values.
+`--disable`, `--globoff` and presentation flags such as `-sS` are
+accepted. The importer never executes commands or reads files. It
+rejects expansion syntax and unsupported options, including redirects,
+multipart and transport settings. Query strings and form bodies become
+editable rows when they can be serialized back without changing bytes;
+otherwise their encoding stays in the URL or raw body.
+
+Snippets use the materialized URL, ordered headers and serialized body.
+Generated cURL uses POSIX quoting. Fetch and Axios may apply their own
+defaults or combine duplicate headers; browser Fetch also follows CORS
+and browser header restrictions. The Axios snippet assumes Axios 1.x
+in Node.js. Keep snippet generation local and treat the output as
+sensitive when the input request includes resolved secrets.

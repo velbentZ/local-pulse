@@ -20,7 +20,7 @@ precise handoff and launch the next top-level T3 thread.
 | [x] | 01 | Workspace: root scripts, server `createApp()`, React entry | Real local HTTP health endpoint; React root renders; production artifacts build |
 | [x] | 02 | Shared version 1 request, collection and environment schemas | Reject unknown versions and malformed variants; read and write YAML with templated URLs and ordered duplicate rows |
 | [x] | 03 | Shared variable resolver and request materialization | Resolve nested references across URL/rows/auth/body; report missing and cyclic variables; preserve encoded duplicate query keys and reject malformed JSON at send resolution |
-| [ ] | 04 | Shared shell-free cURL import and cURL/fetch/axios export | Parse quotes, multiline input, flags, query and bodies; reject unsupported file/substitution flags; representative round trips preserve materialized requests |
+| [x] | 04 | Shared shell-free cURL import and cURL/fetch/axios export | Parse quotes, multiline input, flags, query and bodies; reject unsupported file/substitution flags; representative round trips preserve materialized requests |
 | [ ] | 05 | Shared JSON inference and TS/Go/Pydantic emitters | Nested arrays/objects, null, optional fields, invalid identifiers and name collisions; generated outputs checked with language tooling where available |
 | [ ] | 06 | Local API boundary and single-request HTTP runner | Real local upstream validates auth/body/query, metrics, timeouts and size limits; reject bad origin/host, unsafe schemes and automatic redirects |
 | [ ] | 07 | Collection/request YAML file store and CRUD API | Temp workspace CRUD/rename, stable serialization, collision, traversal, symlink and corrupt YAML cases |

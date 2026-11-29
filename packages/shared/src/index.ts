@@ -8,3 +8,6 @@ export type { RequestDocument, RequestAuth, RequestBody, RequestRow } from './sc
 export { interpolateTemplate } from './interpolation.js';
 export { materializeRequest } from './materialize.js';
 export type { HeaderPair, MaterializedRequest } from './materialize.js';
+export { importCurl } from './curl/import.js';
+export { exportRequestSnippet } from './snippets.js';
+export type { SnippetFormat } from './snippets.js';

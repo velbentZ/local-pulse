@@ -58,3 +58,12 @@
 - Verification: `npm run verify` passed (33 tests across 6 files, 3
   TypeScript checks and 3 production builds).
 - Next: item 04, shell-free cURL import and cURL/fetch/axios snippets.
+
+- Item 04 complete: allowlisted, shell-free cURL import; cURL, Fetch and
+  Axios snippet export from the shared materialized request.
+- Verification: `npm run verify` passed (70 tests across 8 files, 3
+  TypeScript checks, 3 production builds). Direct cURL requests to a
+  temporary loopback fixture confirmed duplicate headers, inline @ data,
+  query escaping, auth precedence, and repeated data behavior.
+- Next: item 05 (response type inference and emitters), then item 06
+  (local API boundary and one-request HTTP runner).

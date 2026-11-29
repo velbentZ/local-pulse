@@ -40,6 +40,14 @@ function serializeBody(
   }
 }
 
+export function isHttpToken(value: string): boolean {
+  return /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/.test(value);
+}
+
+export function validHeaderValue(value: string): boolean {
+  return !/[^\t\x20-\x7e\x80-\xff]/.test(value);
+}
+
 export function parseHttpUrl(input: string): URL {
   const url = /^https?:\/\//i.test(input) ? URL.parse(input) : null;
   if (!url || url.username || url.password || /[\u0000-\u0020\u007f\\]/.test(input)) {
@@ -87,7 +95,7 @@ export function materializeRequest(
     headers.push(['Content-Type', body.contentType]);
   }
   for (const [name, value] of headers) {
-    if (!/^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/.test(name) || /[^\t\x20-\x7e\x80-\xff]/.test(value)) {
+    if (!isHttpToken(name) || !validHeaderValue(value)) {
       throw new Error('Invalid request header name or value');
     }
   }
