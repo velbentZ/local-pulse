@@ -70,7 +70,7 @@ export async function diagnoseFailure(
       body: JSON.stringify({
         model: config.model,
         messages: [
-          { role: 'system', content: 'Give concise, general troubleshooting steps for the supplied HTTP method and error status. State that request details are unavailable and avoid assuming a specific cause. Return plain text.' },
+          { role: 'system', content: '请用简体中文，针对提供的 HTTP 方法和错误状态码给出简短、通用的排查建议。说明你无法看到请求详情，不要假定具体原因。只返回纯文本。' },
           { role: 'user', content: JSON.stringify(context) },
         ],
       }),

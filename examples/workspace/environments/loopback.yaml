@@ -1,4 +1,4 @@
 version: 1
-name: Loopback fixture
+name: 本地测试环境
 variables:
   base: "http://127.0.0.1:4311"

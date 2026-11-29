@@ -7,7 +7,7 @@ import { newDraft, validateDraft, validateLocation } from './draft';
 import { ExportDialog, ImportDialog, SaveDialog } from './request-dialogs';
 import { AuthFields, BodyFields, Rows, TextField } from './request-fields';
 import { ResponseInspector } from './response-inspector';
-import { errorText } from './resource';
+import { errorText } from './error-messages';
 
 export type DraftGuard = { busy: boolean; dirty: boolean };
 
@@ -67,7 +67,7 @@ export function RequestEditor({ initial, initialLocation, context }: {
       const document = validateDraft(draft);
       validateLocation(target);
       if (newCollectionName !== undefined && !created.current.has(target.collection)) {
-        if (!newCollectionName) throw new Error('Enter a collection name.');
+        if (!newCollectionName) throw new Error('请输入集合名称。');
         await api.createCollection(target.collection, { version: 1, name: newCollectionName });
         created.current.add(target.collection);
         context.onCollectionCreated();
@@ -76,7 +76,7 @@ export function RequestEditor({ initial, initialLocation, context }: {
       guard.current.dirty = false;
       setLocation(target);
       setDialog(undefined);
-      setNotice('Request saved.');
+      setNotice('请求已保存。');
       context.onSaved(target);
     }, report);
   }
@@ -96,38 +96,38 @@ export function RequestEditor({ initial, initialLocation, context }: {
 
   return <>
     {location && <p className="path">{location.collection}/{location.path}</p>}
-    <h2>Request builder</h2>
+    <h2>请求编辑器</h2>
     <div className="actions editor-actions">
-      <button type="button" disabled={!!pending} onClick={() => setDialog('import')}>Import cURL</button>
-      <button type="button" disabled={!!pending} onClick={() => setDialog('export')}>Export snippet</button>
+      <button type="button" disabled={!!pending} onClick={() => setDialog('import')}>导入 cURL</button>
+      <button type="button" disabled={!!pending} onClick={() => setDialog('export')}>导出代码片段</button>
       <button type="button" disabled={!!pending} onClick={() => {
         if (location) save(location);
         else { setSaveError(''); setDialog('save'); }
-      }}>Save request</button>
-      <button type="button" className="primary" disabled={!!pending} onClick={send}>Send</button>
+      }}>保存请求</button>
+      <button type="button" className="primary" disabled={!!pending} onClick={send}>发送</button>
     </div>
     <div className="diagnosis-option">
       <label htmlFor={diagnosisId}>
         <input id={diagnosisId} name="diagnose" type="checkbox" checked={diagnose} disabled={!!pending}
           aria-describedby={diagnosisId + '-help'} onChange={event => setDiagnose(event.target.checked)} />
-        Diagnose HTTP errors with AI
+        使用 AI 诊断 HTTP 错误
       </label>
       <p className="muted" id={diagnosisId + '-help'}>
-        For 4xx or 5xx responses, the configured provider receives only the HTTP method and status code.
+        收到 4xx 或 5xx 响应时，仅向已配置的服务发送 HTTP 方法和状态码。
       </p>
     </div>
-    {pending && !dialog && <p role="status">{pending === 'send' ? 'Sending…' : 'Saving…'}</p>}
+    {pending && !dialog && <p role="status">{pending === 'send' ? '正在发送…' : '正在保存…'}</p>}
     {notice && <p role="status">{notice}</p>}
     {error && <p className="problem" role="alert">{error}</p>}
     <fieldset className="editor-fields" disabled={!!pending}>
-      <legend className="sr-only">Request fields</legend>
-      <TextField label="Request name" name="requestName" value={draft.name} onChange={name => edit({ name })} />
+      <legend className="sr-only">请求字段</legend>
+      <TextField label="请求名称" name="requestName" value={draft.name} onChange={name => edit({ name })} />
       <div className="endpoint-fields">
-        <TextField label="Method" value={draft.method} onChange={method => edit({ method })} />
+        <TextField label="请求方法" value={draft.method} onChange={method => edit({ method })} />
         <TextField label="URL" name="url" value={draft.url} onChange={url => edit({ url })} />
       </div>
-      <Rows label="Query parameters" rows={draft.query} onChange={query => edit({ query })} />
-      <Rows label="Headers" rows={draft.headers} onChange={headers => edit({ headers })} />
+      <Rows label="查询参数" rows={draft.query} onChange={query => edit({ query })} />
+      <Rows label="请求头" rows={draft.headers} onChange={headers => edit({ headers })} />
       <AuthFields auth={draft.auth} onChange={auth => edit({ auth })} />
       <BodyFields body={draft.body} onChange={body => edit({ body })} />
     </fieldset>

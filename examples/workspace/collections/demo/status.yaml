@@ -1,5 +1,5 @@
 version: 1
-name: Fixture status
+name: 测试服务状态
 method: GET
 url: "{{base}}/status"
 query:

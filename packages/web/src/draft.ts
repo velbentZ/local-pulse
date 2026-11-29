@@ -3,7 +3,7 @@ import type { EnvironmentDocument, RequestDocument, SnippetFormat } from '@local
 import type { RequestLocation } from './api';
 
 export function newDraft(): RequestDocument {
-  return { version: 1, name: 'Untitled request', method: 'GET', url: '',
+  return { version: 1, name: '未命名请求', method: 'GET', url: '',
     query: [], headers: [], auth: { kind: 'none' }, body: { kind: 'none' } };
 }
 
@@ -11,7 +11,7 @@ export function validateDraft(draft: RequestDocument) {
   const result = requestSchema.safeParse(draft);
   if (!result.success) {
     const issue = result.error.issues[0]!;
-    throw new Error(issue.path.join('.') + ': ' + issue.message);
+    throw new Error(`请检查请求字段：${issue.path.join('.') || '请求内容'}。`, { cause: result.error });
   }
   return result.data;
 }
@@ -22,10 +22,10 @@ function validId(id: string) {
 
 export function validateLocation(location: RequestLocation) {
   const { collection, path } = location;
-  if (!validId(collection)) throw new Error('Use a lowercase collection ID with letters, digits, dashes or underscores.');
+  if (!validId(collection)) throw new Error('集合 ID 只能使用小写英文字母、数字、连字符或下划线。');
   const segments = path.split('/');
   if (path.length > 512 || segments.length > 12 || path === 'collection' || !segments.every(validId)) {
-    throw new Error('Use a path of lowercase IDs separated by slashes, without a file extension.');
+    throw new Error('请使用由斜杠分隔的小写 ID 作为请求路径，无需填写扩展名。');
   }
 }
 

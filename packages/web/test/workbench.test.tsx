@@ -33,7 +33,7 @@ test('opens a nested request, selects an environment and retries only the failed
   const root = createRoot(host);
   try {
     await act(async () => root.render(<App />));
-    expect(host.textContent).toContain('History unavailable');
+    expect(host.textContent).toContain('本地服务出错（HTTP 500）');
     expect(host.textContent).toContain('empty');
     const select = host.querySelector('select')!;
     await act(async () => {
@@ -44,8 +44,8 @@ test('opens a nested request, selects an environment and retries only the failed
     await act(async () => host.querySelector<HTMLButtonElement>('button[data-request]')!.click());
     expect(host.querySelector<HTMLInputElement>('input[name="requestName"]')?.value).toBe('Inspect');
     expect(host.querySelector('[aria-current="true"]')).not.toBeNull();
-    await act(async () => [...host.querySelectorAll('button')].find(b => b.textContent === 'Retry')!.click());
-    expect(host.textContent).toContain('No requests sent yet.');
+    await act(async () => [...host.querySelectorAll('button')].find(b => b.textContent === '重试')!.click());
+    expect(host.textContent).toContain('尚未发送请求。');
     expect(collectionCalls).toBe(1);
     expect(transport.mock.calls.filter(([path]) => path === '/api/session')).toHaveLength(1);
   } finally {
@@ -75,7 +75,7 @@ test('imports a draft, keeps secret references unresolved in snippets, then save
       return reply(saved, 201);
     }
     if (path === '/api/send') {
-      if (++sendAttempts === 2) return reply({ error: 'Upstream timed out' }, 504);
+      if (++sendAttempts === 2) return reply({ error: 'Upstream timed out', code: 'timeout' }, 504);
       sent = JSON.parse(String(init?.body));
       return reply({ status: 422, statusText: 'Unprocessable Content', headers: [], elapsedMs: 18,
         sizeBytes: 5, body: 'error', bodyEncoding: 'utf8', historyRecorded: false,
@@ -104,35 +104,38 @@ test('imports a draft, keeps secret references unresolved in snippets, then save
       select.value = 'dev';
       select.dispatchEvent(new Event('change', { bubbles: true }));
     });
-    await click('Import cURL');
+    await click('导入 cURL');
+    await input(host.querySelector('dialog textarea')!, 'wget https://example.test/check');
+    await click('导入请求');
+    expect(host.querySelector('dialog [role="alert"]')?.textContent).toBe('请输入以 curl 开头的命令。');
     await input(host.querySelector('dialog textarea')!,
       "curl 'https://example.test/check' -H 'X-Key: {{credential}}' --json '{\"probe\":true}'");
-    await click('Import request');
+    await click('导入请求');
     expect(host.querySelector<HTMLInputElement>('input[name="url"]')?.value).toBe('https://example.test/check');
-    await click('Export snippet');
+    await click('导出代码片段');
     expect(host.querySelector<HTMLTextAreaElement>('dialog textarea')?.value).toContain('LOCALPULSE_SECRET_CREDENTIAL');
     expect(host.querySelector<HTMLTextAreaElement>('dialog textarea')?.value).not.toContain('file-key');
-    await click('Close');
-    await click('Save request');
+    await click('关闭');
+    await click('保存请求');
     await input(host.querySelector('dialog input[name="path"]')!, 'tools/check');
-    await click('Save');
+    await click('保存');
     expect(saved).toMatchObject({ method: 'POST', headers: expect.arrayContaining([
       { key: 'X-Key', value: '{{credential}}', enabled: true },
     ]), body: { kind: 'json', text: '{"probe":true}' } });
-    await click('Send');
+    await click('发送');
     expect(sent).toEqual({ request: saved, environment: 'dev' });
     expect(host.textContent).toContain('422 Unprocessable Content');
-    expect(host.textContent).toContain('could not be added to history');
+    expect(host.textContent).toContain('未能将此响应写入历史记录');
     expect(historyReads).toBe(2);
-    await click('Send');
-    expect(host.textContent).toContain('Upstream timed out');
-    expect(host.querySelector('[aria-label="Latest response"]')).toBeNull();
+    await click('发送');
+    expect(host.textContent).toContain('目标服务响应超时');
+    expect(host.querySelector('[aria-label="最新响应"]')).toBeNull();
     expect(historyReads).toBe(2);
     const diagnosis = host.querySelector<HTMLInputElement>('input[name="diagnose"]')!;
     expect(diagnosis.checked).toBe(false);
     await act(async () => diagnosis.click());
     expect(transport.mock.calls.filter(([path]) => path === '/api/send')).toHaveLength(2);
-    await click('Send');
+    await click('发送');
     expect(sent).toMatchObject({ diagnose: true });
     expect(host.textContent).toContain('Check the request body schema.');
   } finally {

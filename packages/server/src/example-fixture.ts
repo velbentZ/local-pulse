@@ -13,7 +13,7 @@ export function createExampleFixture() {
     reply(response, 200, {
       status: 'ok',
       tags: new URLSearchParams(query).getAll('tag'),
-      items: [{ id: 1, name: 'Local fixture' }],
+      items: [{ id: 1, name: '本地测试服务' }],
     });
   });
 }

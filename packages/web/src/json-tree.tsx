@@ -24,12 +24,12 @@ export function JsonTree({ value, label, depth = 0 }: { value: JsonValue; label?
       entries.push([key, children[key]!]);
     }
   }
-  if (depth >= previewDepth) return <div>{prefix}… (preview depth limit)</div>;
+  if (depth >= previewDepth) return <div>{prefix}…（已达到预览深度上限）</div>;
   return <details open={open} onToggle={event => setOpen(event.currentTarget.open)}>
-    <summary>{prefix}{array ? `Array [${value.length}]` : 'Object {…}'}</summary>
+    <summary>{prefix}{array ? `数组 [${value.length}]` : '对象 {…}'}</summary>
     {open && <div className="json-children">
       {entries.map(([key, child]) => <JsonTree key={key} value={child} label={array ? undefined : key} depth={depth + 1} />)}
-      {truncated && <p className="muted">Showing the first {previewSize} entries. Use JSONPath or Raw body to see more.</p>}
+      {truncated && <p className="muted">仅显示前 {previewSize} 项。可用 JSONPath 或查看原始响应体了解更多。</p>}
     </div>}
   </details>;
 }

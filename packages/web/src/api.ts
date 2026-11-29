@@ -1,6 +1,8 @@
 import { environmentSchema, requestSchema } from '@localpulse/shared';
 import type { CollectionDocument, HistoryEntry, RequestDocument, SendRequest, SendResult } from '@localpulse/shared';
 
+import { localApiError } from './error-messages';
+
 export type CollectionEntry = { path: string; groups: string[]; requests: string[] } &
   ({ document: CollectionDocument } | { invalid: true });
 export type EnvironmentEntry = { path: string } & ({ name: string } | { invalid: true });
@@ -14,19 +16,26 @@ export function requestRoute({ collection, path }: RequestLocation) {
 async function readJson<T>(response: Response): Promise<T> {
   const value = await response.json().catch(() => null);
   if (!response.ok) {
-    throw new Error(typeof value?.error === 'string' ? value.error : 'Local API returned HTTP ' + response.status);
+    throw localApiError(response.status, value?.code, value?.error);
   }
-  if (value === null) throw new Error('The local API returned no JSON.');
+  if (value === null) throw new Error('本地 API 未返回有效的 JSON。');
   return value as T;
 }
 
 export function createApi(transport: typeof fetch = (...args) => fetch(...args)) {
   let session: Promise<string> | undefined;
+  async function fetchLocal(path: string, init: RequestInit) {
+    try { return await transport(path, init); }
+    catch (error) {
+      if (init.signal?.aborted) throw error;
+      throw new Error('无法连接 LocalPulse 本地服务，请确认服务已启动。', { cause: error });
+    }
+  }
   function getSession() {
-    session ??= transport('/api/session', {
+    session ??= fetchLocal('/api/session', {
       headers: { 'X-LocalPulse-Bootstrap': '1' }, cache: 'no-store',
     }).then(readJson<{ token: string }>).then(({ token }) => {
-      if (typeof token !== 'string' || !token) throw new Error('The local API returned no session token.');
+      if (typeof token !== 'string' || !token) throw new Error('本地 API 未返回会话令牌。');
       return token;
     }).catch((error: unknown) => {
       session = undefined;
@@ -40,7 +49,7 @@ export function createApi(transport: typeof fetch = (...args) => fetch(...args))
       init.signal?.throwIfAborted();
       const headers = new Headers(init.headers);
       headers.set('X-LocalPulse-Token', token);
-      return transport(path, { ...init, headers, cache: 'no-store' });
+      return fetchLocal(path, { ...init, headers, cache: 'no-store' });
     };
     const previous = getSession();
     let response = await send(await previous);

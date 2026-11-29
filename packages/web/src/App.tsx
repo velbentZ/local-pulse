@@ -40,7 +40,7 @@ export function App() {
   function open(next?: RequestLocation) {
     const current = location ?? savedDraft;
     if (next && next.collection === current?.collection && next.path === current.path) return;
-    if (guard.current.busy || (guard.current.dirty && !window.confirm('Discard unsaved request changes?'))) return;
+    if (guard.current.busy || (guard.current.dirty && !window.confirm('要放弃未保存的请求更改吗？'))) return;
     guard.current.dirty = false;
     setSavedDraft(undefined);
     setLocation(next);
@@ -57,12 +57,12 @@ export function App() {
       </div>
       <div className="environment">
         <Resource resource={environments}>{({ environments: entries }) => <>
-          <label htmlFor="environment">Environment</label>
+          <label htmlFor="environment">环境</label>
           <select id="environment" value={environment} onChange={event => setEnvironment(event.target.value)}>
-            <option value="">No environment</option>
+            <option value="">不使用环境</option>
             {entries.map(entry => 'name' in entry
               ? <option key={entry.path} value={entry.path}>{entry.name}</option>
-              : <option key={entry.path} disabled>{entry.path} (unreadable)</option>)}
+              : <option key={entry.path} disabled>{entry.path}（无法读取）</option>)}
           </select>
         </>}</Resource>
       </div>
@@ -70,25 +70,25 @@ export function App() {
     <div className="panes">
       <nav className="pane sidebar" aria-labelledby="collections-heading">
         <div className="pane-heading">
-          <h2 id="collections-heading">Collections</h2>
-          <button type="button" onClick={() => open()}>New request</button>
+          <h2 id="collections-heading">请求集合</h2>
+          <button type="button" onClick={() => open()}>新建请求</button>
         </div>
         <Resource resource={collections}>{index =>
           <CollectionTree collections={index.collections} selected={location ?? savedDraft} onSelect={open} />
         }</Resource>
       </nav>
-      <section className="pane request-pane" aria-label="Request">
+      <section className="pane request-pane" aria-label="请求">
         {location ? <OpenRequest key={editorKey} location={location} context={context} />
           : <RequestEditor key={editorKey} context={context} />}
       </section>
       <aside className="pane history" aria-labelledby="history-heading">
-        <h2 id="history-heading">History</h2>
+        <h2 id="history-heading">历史记录</h2>
         <Resource resource={history}>{({ entries }) => entries.length ? <ol className="history-list">
           {entries.map(entry => <li key={entry.id}>
-            <div><strong>{entry.status}</strong><time dateTime={entry.at}>{new Date(entry.at).toLocaleString()}</time></div>
+            <div><strong>{entry.status}</strong><time dateTime={entry.at}>{new Date(entry.at).toLocaleString('zh-CN')}</time></div>
             <span>{entry.elapsedMs} ms / {entry.sizeBytes} B</span>
           </li>)}
-        </ol> : <p className="muted">No requests sent yet.</p>}</Resource>
+        </ol> : <p className="muted">尚未发送请求。</p>}</Resource>
       </aside>
     </div>
   </main>;

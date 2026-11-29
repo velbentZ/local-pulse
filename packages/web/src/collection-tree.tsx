@@ -29,7 +29,7 @@ export function buildTree(groups: string[], requests: string[]) {
 type Selection = { selected: RequestLocation | undefined; onSelect: (location: RequestLocation) => void };
 
 function Branch({ branch, collection, selected, onSelect }: Selection & { branch: Folder; collection: string }) {
-  if (!branch.groups.size && !branch.requests.length) return <p className="muted empty-branch">Empty folder</p>;
+  if (!branch.groups.size && !branch.requests.length) return <p className="muted empty-branch">空文件夹</p>;
   return <ul className="tree-list">
     {[...branch.groups.values()].map(group => <li key={'group:' + group.name}>
       <details open>
@@ -46,12 +46,12 @@ function Branch({ branch, collection, selected, onSelect }: Selection & { branch
 }
 
 export function CollectionTree({ collections, ...selection }: Selection & { collections: CollectionEntry[] }) {
-  if (!collections.length) return <p className="muted">No collections yet.</p>;
+  if (!collections.length) return <p className="muted">暂无请求集合。</p>;
   return <ul className="collection-list">
     {collections.map(entry => <li key={entry.path}>
       <details open>
         <summary>{'document' in entry ? entry.document.name : entry.path}</summary>
-        {'invalid' in entry && <p className="problem">Collection metadata is unreadable.</p>}
+        {'invalid' in entry && <p className="problem">无法读取集合信息。</p>}
         <Branch branch={buildTree(entry.groups, entry.requests)} collection={entry.path} {...selection} />
       </details>
     </li>)}

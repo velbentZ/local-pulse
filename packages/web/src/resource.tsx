@@ -1,9 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-
-export function errorText(error: unknown) {
-  return error instanceof Error ? error.message : 'The local operation failed.';
-}
+import { errorText } from './error-messages';
 
 type State<T> = { status: 'loading' } | { status: 'ready'; value: T } | { status: 'error'; message: string };
 
@@ -31,10 +28,10 @@ export function Resource<T>({ resource, children }: {
   children: (value: T) => ReactNode;
 }) {
   const { state, reload } = resource;
-  if (state.status === 'loading') return <p className="muted" role="status">Loading…</p>;
+  if (state.status === 'loading') return <p className="muted" role="status">正在加载…</p>;
   if (state.status === 'error') return <div className="problem">
     <p role="alert">{state.message}</p>
-    <button type="button" onClick={reload}>Retry</button>
+    <button type="button" onClick={reload}>重试</button>
   </div>;
   return children(state.value);
 }

@@ -34,13 +34,13 @@ test('inspects ordered headers, filters a JSON response and exports its full typ
       .toEqual(['Set-Cookiea=1', 'x-middleabc', 'Set-Cookieb=2']);
     expect(host.querySelector('.json-tree details')).not.toBeNull();
     await filter('$.items[*].id');
-    expect(host.textContent).toContain('2 matches');
+    expect(host.textContent).toContain('找到 2 项匹配');
     expect([...host.querySelectorAll('.json-number')].map(node => node.textContent)).toEqual(['42', '43']);
     await filter('$.missing');
-    expect(host.textContent).toContain('0 matches');
+    expect(host.textContent).toContain('找到 0 项匹配');
     await filter('$[?(@.id)]');
-    expect(host.querySelector('[role=alert]')).not.toBeNull();
-    await act(async () => button('Generate types').click());
+    expect(host.querySelector('[role=alert]')?.textContent).toContain('不支持此 JSONPath 语法');
+    await act(async () => button('生成类型').click());
     const textarea = () => host.querySelector<HTMLTextAreaElement>('dialog textarea')!.value;
     expect(textarea()).toContain('export interface Response');
     expect(textarea()).toContain('"items": Items[]');
@@ -52,15 +52,15 @@ test('inspects ordered headers, filters a JSON response and exports its full typ
       });
       expect(textarea()).toContain(expected);
     }
-    await act(async () => button('Close').click());
-    await act(async () => button('Raw body').click());
+    await act(async () => button('关闭').click());
+    await act(async () => button('原始响应体').click());
     expect(host.querySelector('pre')?.textContent).toBe(result.body);
     expect(host.querySelector('img')).toBeNull();
     await act(async () => root.render(<ResponseInspector key="binary" result={{ ...result,
       body: 'AAE=', bodyEncoding: 'base64' }} />));
     expect(host.textContent).toContain('Base64');
     expect(host.querySelector('pre')?.textContent).toBe('AAE=');
-    expect(button('Generate types')).toBeUndefined();
+    expect(button('生成类型')).toBeUndefined();
   } finally {
     await act(async () => root.unmount());
     host.remove();
