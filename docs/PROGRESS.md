@@ -15,3 +15,33 @@
   TypeScript checks, 3 production builds).
 - Next: item 03 (recursive interpolation and request materialization),
   then item 04 (cURL import and snippet export).
+
+## Phase 1 handoff
+
+- Branch: `main`, tracking `origin/main` at
+  [velbentZ/local-pulse](https://github.com/velbentZ/local-pulse).
+- Scaffold commit: `a1ba9f35d10f888dac5868d229c2b947f043f994`.
+- Latest implementation commit: `d6db85a13edb0c64fe9c3cb4fbd8dc6073cfa4ad`. The
+  next commit only records this handoff; use `git rev-parse HEAD` for its SHA.
+- Completed: 01 and 02 in [PLAN.md](PLAN.md). Routes are limited to
+  `GET /api/health`; the frontend is a minimal shell.
+- Evidence: `npm run verify` passed all 19 tests across 4 files plus all
+  3 TypeScript checks and 3 builds. The development smoke check passed
+  HTML, transformed React entry and proxied health.
+- Start Phase 2 with item 03. Keep the resolver pure and export
+  `interpolateTemplate(template: string, variables: Readonly<Record<string, string>>): string`
+  from `@localpulse/shared`. Resolve only own keys, allow whitespace inside
+  the braces, reuse the schema's identifier rule, and carry a bounded
+  recursion chain so missing variables and cycles report the involved keys.
+  Test plain text, chained variables, missing names, a cycle, and inherited
+  keys. Secret lookup belongs at the server boundary.
+- In the same item, materialize a validated `RequestDocument` into a wire
+  request using the selected string variables, preserve duplicate query
+  values and disabled rows correctly, and surface JSON errors at send
+  preparation. Keep interpolation separate from serialization. Item 04
+  imports cURL to `RequestDocument` and emits cURL/fetch/axios for the
+  materialized request. Accept pasted text only; do not invoke a shell
+  or read files. Set the exact supported flags and regression cases in
+  the item 04 plan before implementing.
+- Validate, commit and push each item separately. After 03 and 04, update
+  and push this checkpoint, then launch the next top-level session.
