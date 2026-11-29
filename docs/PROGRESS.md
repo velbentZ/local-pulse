@@ -7,4 +7,11 @@
 - Verification: `npm run verify` passed (2 tests, 3 TypeScript checks,
   3 production builds). A local smoke check reached the web entry and
   `/api/health` through the Vite proxy.
-- Next: item 02, version 1 shared contracts and YAML round-trip coverage.
+- Item 02 complete: shared version 1 request, collection and environment
+  schemas and TypeScript types. YAML integration tests verify that
+  duplicate rows, disabled rows, templates and secret references survive
+  serialization.
+- Verification: `npm run verify` passed after item 02 (19 tests, 3
+  TypeScript checks, 3 production builds).
+- Next: item 03 (recursive interpolation and request materialization),
+  then item 04 (cURL import and snippet export).

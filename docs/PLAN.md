@@ -18,7 +18,7 @@ precise handoff and launch the next top-level T3 thread.
 | Done | ID | Module and boundary | Acceptance evidence |
 | --- | --- | --- | --- |
 | [x] | 01 | Workspace: root scripts, server `createApp()`, React entry | Real local HTTP health endpoint; React root renders; production artifacts build |
-| [ ] | 02 | Shared version 1 request, collection and environment schemas | Reject unknown versions and malformed variants; read and write YAML with templated URLs and ordered duplicate rows |
+| [x] | 02 | Shared version 1 request, collection and environment schemas | Reject unknown versions and malformed variants; read and write YAML with templated URLs and ordered duplicate rows |
 | [ ] | 03 | Shared variable resolver and request materialization | Resolve nested references across URL/rows/auth/body; report missing and cyclic variables; preserve encoded duplicate query keys and reject malformed JSON at send resolution |
 | [ ] | 04 | Shared shell-free cURL import and cURL/fetch/axios export | Parse quotes, multiline input, flags, query and bodies; reject unsupported file/substitution flags; representative round trips preserve materialized requests |
 | [ ] | 05 | Shared JSON inference and TS/Go/Pydantic emitters | Nested arrays/objects, null, optional fields, invalid identifiers and name collisions; generated outputs checked with language tooling where available |
