@@ -5,3 +5,6 @@ export { environmentSchema } from './schema/environment.js';
 export type { EnvironmentDocument, EnvironmentVariable } from './schema/environment.js';
 export { requestSchema, requestAuthSchema, requestBodySchema, requestRowSchema } from './schema/request.js';
 export type { RequestDocument, RequestAuth, RequestBody, RequestRow } from './schema/request.js';
+export { interpolateTemplate } from './interpolation.js';
+export { materializeRequest } from './materialize.js';
+export type { HeaderPair, MaterializedRequest } from './materialize.js';

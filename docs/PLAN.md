@@ -19,7 +19,7 @@ precise handoff and launch the next top-level T3 thread.
 | --- | --- | --- | --- |
 | [x] | 01 | Workspace: root scripts, server `createApp()`, React entry | Real local HTTP health endpoint; React root renders; production artifacts build |
 | [x] | 02 | Shared version 1 request, collection and environment schemas | Reject unknown versions and malformed variants; read and write YAML with templated URLs and ordered duplicate rows |
-| [ ] | 03 | Shared variable resolver and request materialization | Resolve nested references across URL/rows/auth/body; report missing and cyclic variables; preserve encoded duplicate query keys and reject malformed JSON at send resolution |
+| [x] | 03 | Shared variable resolver and request materialization | Resolve nested references across URL/rows/auth/body; report missing and cyclic variables; preserve encoded duplicate query keys and reject malformed JSON at send resolution |
 | [ ] | 04 | Shared shell-free cURL import and cURL/fetch/axios export | Parse quotes, multiline input, flags, query and bodies; reject unsupported file/substitution flags; representative round trips preserve materialized requests |
 | [ ] | 05 | Shared JSON inference and TS/Go/Pydantic emitters | Nested arrays/objects, null, optional fields, invalid identifiers and name collisions; generated outputs checked with language tooling where available |
 | [ ] | 06 | Local API boundary and single-request HTTP runner | Real local upstream validates auth/body/query, metrics, timeouts and size limits; reject bad origin/host, unsafe schemes and automatic redirects |
@@ -47,3 +47,27 @@ precise handoff and launch the next top-level T3 thread.
   signatures and targeted RED cases in the checkpoint.
 - Item 04: no shell subprocess, filesystem reads or network. Snippet
   generation consumes the same materialized request the server will send.
+
+### Phase 2 implementation details
+
+03. Implement `interpolateTemplate(template: string, variables: Readonly<Record<string, string>>): string`
+    and `materializeRequest(request: RequestDocument, variables?: Readonly<Record<string, string>>): MaterializedRequest`
+    in separate shared modules. The wire shape is `{ method, url, headers, body }`
+    with ordered header tuples and a string or null body. Share the schema's
+    identifier pattern; bound recursion and expansion, report missing names
+    and cycles, and leave non-placeholder text intact. Test these failures,
+    own-property lookup, and a YAML-to-wire fixture with all editable fields,
+    duplicate keys, disabled rows and invalid JSON. Use URL parsing and
+    percent encoding for query/form rows; preserve explicit content type,
+    give auth precedence over the same header name, and reject invalid
+    request targets or header characters before sending. Verify, commit and push.
+
+04. Add `importCurl(command: string): RequestDocument` and
+    `exportRequestSnippet(request: MaterializedRequest, format: 'curl' | 'fetch' | 'axios'): string`.
+    Scan pasted tokens as text, then parse a known option subset. Support
+    URL, method, headers, Basic auth, query mode, HEAD, inline data
+    (including raw/binary/URL-encoded forms) and JSON. Reject filesystem,
+    expansion, redirect, transport and multi-request syntax we cannot model.
+    Test quoting and multiline commands, repeated values, payload modes,
+    unsupported inputs, an exact cURL round trip and JS snippet payloads
+    received by an isolated capture. Verify, commit and push.

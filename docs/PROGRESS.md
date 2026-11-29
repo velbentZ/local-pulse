@@ -45,3 +45,16 @@
   the item 04 plan before implementing.
 - Validate, commit and push each item separately. After 03 and 04, update
   and push this checkpoint, then launch the next top-level session.
+
+## Phase 2 in progress
+
+- Item 03 contracts and intended failing cases are recorded under Phase 2
+  implementation details in [PLAN.md](PLAN.md). Test own-key resolution and
+  bounds, then test a parsed YAML request through to an ordered wire request.
+
+- Item 03 complete: recursive interpolation with own-key lookup and bounded
+  expansion; HTTP request materialization for all auth and body variants,
+  ordered duplicate query/header rows, and JSON checks before send.
+- Verification: `npm run verify` passed (33 tests across 6 files, 3
+  TypeScript checks and 3 production builds).
+- Next: item 04, shell-free cURL import and cURL/fetch/axios snippets.

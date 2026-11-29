@@ -1,7 +1,8 @@
 import { z } from 'zod';
+import { variableNamePattern } from '../variable-name.js';
 import { documentFields, nonBlank } from './document.js';
 
-const variableName = z.string().regex(/^[A-Za-z_][A-Za-z0-9_.-]*$/, 'Invalid variable name');
+const variableName = z.string().regex(new RegExp(`^${variableNamePattern.source}$`), 'Invalid variable name');
 const secretReference = z.strictObject({ secret: nonBlank });
 const variable = z.union([z.string(), secretReference]);
 
