@@ -326,3 +326,22 @@
   `LOCALPULSE_WORKSPACE` relative to the npm invocation directory.
 - Verify, document, commit, and push item 13 individually. Confirm the
   remote is current before final handoff. No new thread after item 13.
+
+## Phase 7
+
+- Item 13 complete: production Node serves the built workbench and the
+  guarded API on one loopback origin. The development proxy remains
+  separate. The example command starts a local HTTP fixture and loads a
+  checked-in workspace, with no AI configuration or account required.
+- Verification: `npm run verify` passed 139 tests in 26 files, all three
+  TypeScript checks, and all three production builds. Go and Pydantic
+  runtime tests ran. Static distribution tests cover asset selection,
+  missing files, and the loopback access and token boundary.
+- Clean-checkout regression: ran `npm ci`, `npm run build`, and
+  `npm start -- --example` with an alternate app port because the default
+  was occupied. Confirmed same-origin HTML, JavaScript and CSS, loaded
+  the example through the API, sent to the loopback fixture, and verified
+  HTTP 200, both ordered query tags, and recorded history. No provider
+  configuration was present.
+- All 13 roadmap items are complete. See [README.md](../README.md) for
+  the local startup path.

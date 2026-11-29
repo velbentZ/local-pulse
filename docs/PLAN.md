@@ -29,7 +29,7 @@ precise handoff and launch the next top-level T3 thread.
 | [x] | 10 | Request builder and import/export dialogs | Edit method, URL, query, headers, auth and JSON/form/raw; import cURL and export snippets; save and send local request |
 | [x] | 11 | Response inspector and JSONPath | Status/time/size, headers, expandable and highlighted JSON, raw fallback, safe filtering and type export |
 | [x] | 12 | Optional AI diagnosis | Disabled startup remains local; mocked local provider validates opt-in, redaction, error handling and 4xx/5xx triggers |
-| [ ] | 13 | Distribution, example workspace, README and regression | Clean checkout installs, starts both packages, loads the example and sends a request to a local fixture without a cloud account |
+| [x] | 13 | Distribution, example workspace, README and regression | Clean checkout installs, starts both packages, loads the example and sends a request to a local fixture without a cloud account |
 
 ### First handoff interfaces
 
@@ -139,3 +139,15 @@ precise handoff and launch the next top-level T3 thread.
     from an allowlisted method and integer status, independent of the
     request URL, headers, environment and bodies. Keep the HTTP result
     and history independent of provider success.
+
+### Phase 7 implementation details
+
+13. Add a production-only static handler after the existing loopback
+    access gate, keeping API dispatch separate. Serve the built entry
+    document and its assets from the web distribution next to the server
+    package. Cover file selection, missing assets, and same-origin API
+    access with real HTTP tests. Add `npm start` and an optional
+    `--example` mode that selects a bundled YAML workspace and starts
+    a separate loopback fixture. Run full verification and exercise the
+    documented install/build/start commands in a fresh checkout before
+    pushing the item.

@@ -15,8 +15,11 @@ and outbound HTTP. There is no database or mandatory remote service.
 
 Use npm workspaces, TypeScript, Vitest, React, Vite and Tailwind. The
 development server binds to loopback and Vite forwards `/api` locally.
-For the final local distribution, Node also serves the built workbench
-so the client and API use one origin. Packages remain private; Vite and
+In production, Node serves the built workbench and API on one loopback
+origin. The same access gate runs before either route. Only the root
+document and flat JavaScript and CSS build assets are served; unknown
+API paths still return JSON 404s. Example mode also starts a separate
+loopback HTTP fixture and loads the checked-in sample workspace. Packages remain private; Vite and
 the server bundler consume the shared TypeScript entry directly.
 
 ## Workspace format

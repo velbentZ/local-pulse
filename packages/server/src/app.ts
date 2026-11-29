@@ -11,8 +11,9 @@ import { EnvironmentStore } from './workspace/environments.js';
 import { WorkspaceQueue } from './workspace/files.js';
 import { HistoryStore } from './workspace/history.js';
 import { WorkspaceStore } from './workspace/store.js';
+import { selectWebFile, serveWeb } from './web-distribution.js';
 
-export function createApp(options: { developmentHost?: string; workspaceRoot?: string; diagnosis?: DiagnosisConfig } = {}): Server {
+export function createApp(options: { developmentHost?: string; workspaceRoot?: string; webRoot?: string; diagnosis?: DiagnosisConfig } = {}): Server {
   const access = createLocalAccess(options.developmentHost);
   const root = resolve(options.workspaceRoot ?? '.localpulse');
   const queue = new WorkspaceQueue();
@@ -52,6 +53,13 @@ export function createApp(options: { developmentHost?: string; workspaceRoot?: s
       } else {
         void serveHistory(request, response, history);
       }
+      return;
+    }
+    const webFile = options.webRoot && (request.method === 'GET' || request.method === 'HEAD')
+      ? selectWebFile(request.url)
+      : undefined;
+    if (options.webRoot && webFile) {
+      void serveWeb(request, response, options.webRoot, webFile);
       return;
     }
     reply(response, 404, { error: 'Not found' });

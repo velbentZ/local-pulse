@@ -1,0 +1,16 @@
+version: 1
+name: Fixture status
+method: GET
+url: "{{base}}/status"
+query:
+  - key: tag
+    value: first
+    enabled: true
+  - key: tag
+    value: second
+    enabled: true
+headers: []
+auth:
+  kind: none
+body:
+  kind: none

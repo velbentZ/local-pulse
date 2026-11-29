@@ -6,6 +6,7 @@
   "engines": { "node": "^22.12.0 || ^24.0.0 || >=26.0.0" },
   "scripts": {
     "dev": "concurrently --kill-others --names api,web \"npm run dev -w @localpulse/server\" \"npm run dev -w @localpulse/web\"",
+    "start": "node packages/server/dist/main.mjs",
     "test": "vitest run",
     "typecheck": "npm run typecheck --workspaces",
     "build": "npm run build --workspaces",
