@@ -125,3 +125,35 @@ measured in bytes before text decoding. UTF-8 text is returned directly;
 binary or content-encoded bytes are returned in base64. Node manages
 HTTP framing; tunnel/upgrade and hop-by-hop request headers are
 unsupported.
+
+## Collection API
+
+Set `LOCALPULSE_WORKSPACE` to choose the workspace; it defaults to
+`.localpulse/` in the directory the command was launched from. The
+workspace stores collection metadata at `collections/<id>/collection.yaml`
+and requests at `collections/<id>/<group...>/<request>.yaml`.
+URLs omit the YAML extension. IDs use lowercase letters, digits, dashes
+and underscores, start with a letter or digit and are at most 80
+characters. A request path has at most 12 segments and 512 characters;
+`collection` at the top of a collection is reserved for metadata.
+
+- `GET /api/collections` returns `{ collections }`, where each entry has
+  a collection `path`, sorted `groups` and `requests` paths, and its
+  metadata in `document`. Unreadable metadata caused by invalid documents
+  or unsafe files appears as `invalid: true` in place of `document`.
+- `/api/collections/:id` addresses collection metadata.
+  `/api/collections/:id/requests/:path` addresses one request, with
+  slashes indicating nested groups.
+- Both item routes support GET, POST to create with a v1 JSON document,
+  PUT to replace, PATCH with `{ path }` to move, and DELETE. Collections
+  must be empty aside from their metadata before deletion.
+- `/api/collections/:id/groups/:path` supports POST to create a group,
+  PATCH with `{ path }` to move the whole group, and DELETE for an empty
+  group. Empty groups stay in the tree until deleted.
+
+All routes require the session token. The store checks path components
+for symlinks, rejects non-regular and hard-linked document files, bounds
+YAML, and serializes operations within the server. YAML writes stage the
+complete file beside its target and publish it atomically. The workspace
+should be managed by one server at a time in a directory the user
+controls.

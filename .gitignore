@@ -8,3 +8,5 @@ coverage/
 .DS_Store
 .localpulse/
 *.local.yaml
+.localpulse-*.tmp
+.localpulse-removed-*/

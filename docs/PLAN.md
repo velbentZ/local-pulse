@@ -23,7 +23,7 @@ precise handoff and launch the next top-level T3 thread.
 | [x] | 04 | Shared shell-free cURL import and cURL/fetch/axios export | Parse quotes, multiline input, flags, query and bodies; reject unsupported file/substitution flags; representative round trips preserve materialized requests |
 | [x] | 05 | Shared JSON inference and TS/Go/Pydantic emitters | Nested arrays/objects, null, optional fields, invalid identifiers and name collisions; generated outputs checked with language tooling where available |
 | [x] | 06 | Local API boundary and single-request HTTP runner | Real local upstream validates auth/body/query, metrics, timeouts and size limits; reject bad origin/host, unsafe schemes and automatic redirects |
-| [ ] | 07 | Collection/request YAML file store and CRUD API | Temp workspace CRUD/rename, stable serialization, collision, traversal, symlink and corrupt YAML cases |
+| [x] | 07 | Collection/request YAML file store and CRUD API | Temp workspace CRUD/rename, stable serialization, collision, traversal, symlink and corrupt YAML cases |
 | [ ] | 08 | Environment storage, secret resolution and local history | Temp workspace environment selection; secret resolution without exposing values in reads or history; bounded history across restart |
 | [ ] | 09 | Workbench shell, collection tree, environment picker and history | Interactions against real or integration test API, selection and loading/error/empty states |
 | [ ] | 10 | Request builder and import/export dialogs | Edit method, URL, query, headers, auth and JSON/form/raw; import cURL and export snippets; save and send local request |
@@ -92,3 +92,20 @@ precise handoff and launch the next top-level T3 thread.
     explicit size and total time limits, ordered header tuples and no
     redirect following. Test real loopback traffic, rejected inputs and
     response metrics. Keep transport, trust checks and routes separate.
+
+### Phase 4 implementation details
+
+07. Store collection metadata at `collections/<id>/collection.yaml` and
+    requests at `collections/<id>/<group...>/<id>.yaml`. Use slash-separated
+    lowercase IDs, one segment for collections. `WorkspaceStore` lists
+    collections and request paths and supports read, create, replace, move,
+    and delete. Validate paths and documents separately from filesystem IO.
+    Validate existing path components, bound YAML reads, publish complete
+    files atomically, and serialize operations within the API process.
+    Reject destination collisions and collection deletion while files remain.
+    Exercise corrupt hand edits, unsafe paths, directory moves, collisions,
+    stable bytes and real HTTP token enforcement in temporary workspaces.
+08. Add environment CRUD to the same workspace and token boundary. Resolve
+    references server-side only for send; keep secrets in an ignored local
+    file and expose references in environment reads. Persist a capped history
+    of safe, selected execution metadata, and test it across API restarts.

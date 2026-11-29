@@ -164,3 +164,14 @@
   progress, commit and push each separately, and hand off after about
   two items. The web UI is still a shell and will consume the API in
   later items. No AI configuration should be needed for local use.
+
+## Phase 4
+
+- Item 07 complete: versioned collection and request YAML CRUD, nested
+  group creation and moves, collision checks, and token-protected routes.
+  Collection lists isolate invalid metadata. File replacement publishes the
+  complete YAML in one rename; invalid documents cannot create groups.
+- Verification: `npm run verify` passed 117 tests across 15 files, all
+  3 TypeScript checks and all 3 production builds. Tests exercised real
+  loopback HTTP, temporary files, symlink boundaries and untrusted YAML.
+- Next: item 08 (environments, secret resolution and bounded history).

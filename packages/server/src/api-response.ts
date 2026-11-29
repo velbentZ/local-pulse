@@ -2,8 +2,10 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 
 const maxEnvelopeBytes = 2 * 1024 * 1024;
 export class ApiBodyError extends Error {
-  constructor(readonly status: 400 | 413) {
-    super(status === 413 ? 'JSON input exceeds the size limit' : 'Invalid JSON input');
+  constructor(readonly status: 400 | 413 | 415) {
+    super({
+      400: 'Invalid JSON input', 413: 'JSON input exceeds the size limit', 415: 'Expected application/json',
+    }[status]);
   }
 }
 
