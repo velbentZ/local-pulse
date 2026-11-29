@@ -46,7 +46,7 @@
 - Validate, commit and push each item separately. After 03 and 04, update
   and push this checkpoint, then launch the next top-level session.
 
-## Phase 2 in progress
+## Phase 2
 
 - Item 03 contracts and intended failing cases are recorded under Phase 2
   implementation details in [PLAN.md](PLAN.md). Test own-key resolution and
@@ -57,7 +57,6 @@
   ordered duplicate query/header rows, and JSON checks before send.
 - Verification: `npm run verify` passed (33 tests across 6 files, 3
   TypeScript checks and 3 production builds).
-- Next: item 04, shell-free cURL import and cURL/fetch/axios snippets.
 
 - Item 04 complete: allowlisted, shell-free cURL import; cURL, Fetch and
   Axios snippet export from the shared materialized request.
@@ -67,3 +66,39 @@
   query escaping, auth precedence, and repeated data behavior.
 - Next: item 05 (response type inference and emitters), then item 06
   (local API boundary and one-request HTTP runner).
+
+## Phase 2 handoff
+
+- Repository: [velbentZ/local-pulse](https://github.com/velbentZ/local-pulse),
+  checkout at the project root on `main` tracking `origin/main`.
+- Completed: items 01–04. Item 03 implementation:
+  `23c6f4b7357aa6e0b00ac4490d10c3cca956d462`.
+  Latest implementation (item 04):
+  `92dcd2e9158bc7f89ae5088e93c8de801b410dc0`.
+  The commit after that is this documentation checkpoint; use
+  `git rev-parse HEAD` and `git ls-remote origin refs/heads/main` to verify it.
+- At the latest implementation commit, `npm run verify` passed all 70 tests
+  across 8 files, all 3 `tsc --noEmit` checks and all 3 production builds.
+  A direct loopback cURL probe also confirmed selected wire behaviors.
+- Shared exports now include `interpolateTemplate`, `materializeRequest`,
+  `importCurl` and `exportRequestSnippet`. `MaterializedRequest` has
+  `method`, `url`, ordered `headers: HeaderPair[]` and `body: string | null`.
+  Materialization validates absolute HTTP(S) targets without URL
+  credentials and resolves values supplied by the caller; secret lookup
+  and transport policy belong to the server. cURL and snippet limits are
+  described in [ARCHITECTURE.md](ARCHITECTURE.md).
+- Start item 05 in [PLAN.md](PLAN.md): infer a shared shape from response
+  JSON, then emit TypeScript interfaces, Go structs and Pydantic models.
+  Cover heterogeneous and empty arrays, absent versus null fields, invalid
+  identifiers and collisions. Keep inference and emitters separate and
+  use available language tooling to validate representative outputs.
+- Then item 06: add the loopback API trust boundary and a single-request
+  runner, with explicit redirect handling and bounded time and body sizes.
+  Reuse the materialized request, keep ordered headers where the transport
+  permits them, and test against local HTTP fixtures. The server still has
+  only `GET /api/health`; the frontend is still the Phase 1 shell.
+- For each item, test first, run full `npm run verify`, update the roadmap
+  and this log, then commit and push the item separately. Continue 07–13
+  from the roadmap; keep the app useful without configuring AI. Record
+  and push the next precise checkpoint after items 05 and 06, then start
+  the next top-level T3 thread in the same project root.
