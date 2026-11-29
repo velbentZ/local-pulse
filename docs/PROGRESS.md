@@ -244,3 +244,38 @@
   tests use a mocked local API; real loopback integration covers create,
   update, send and history. The full run included Go and Pydantic checks.
 - Next: item 11 (response inspector, JSONPath and type export).
+
+## Phase 5 handoff
+
+- Repository: [velbentZ/local-pulse](https://github.com/velbentZ/local-pulse),
+  in the project root on `main` tracking `origin/main`.
+- Completed: 01–10. Item 09 implementation:
+  `fc51ad8d3cb98c63d283ebc82f3e6c4c13c9b4d3`.
+  Latest implementation (10): `3ab7c4b7967b5735d91256e0fe61eede26b69781`.
+  This documentation checkpoint follows it; compare `git rev-parse HEAD`
+  with `git ls-remote origin refs/heads/main`.
+- Latest implementation: `npm run verify` passed all 128 tests in 20
+  files, three TypeScript checks and three production builds, with Go
+  and Pydantic runtime checks. New tests exercise DOM interaction (jsdom)
+  and real loopback HTTP with temporary YAML workspaces.
+- Begin 11 from [PLAN.md](PLAN.md). `packages/web/src/request-editor.tsx`
+  retains the full `SendResult` from the browser API client and currently
+  renders a small response summary. Move it into a response inspector
+  that handles status/time/size, ordered duplicate response headers,
+  JSON expansion and highlighting, raw/base64 fallback, bounded safe
+  JSONPath and type generation. Use the shared
+  `generateResponseTypes(JsonValue, format)` rather than regenerating
+  the language logic. No code evaluation in JSONPath.
+- The single in-memory session and same-origin API client live in
+  `packages/web/src/api.ts`. The editor's draft is independent of the
+  saved file. The browser reads only stored environment definitions;
+  actual secret values are resolved on the server at send time. An
+  upstream HTTP error is still a response; a local API or transport
+  error clears the old response. `historyRecorded:false` means sending
+  succeeded but recording failed.
+- Then 12: optional AI, disabled by default. Only enabled 4xx/5xx
+  diagnosis should contact the configured provider, starting from
+  a deliberately redacted payload. Verify with a loopback mock and
+  preserve complete local use with AI disabled. Then 13: runnable
+  distribution, example workspace, README and clean-checkout exercise.
+  Test, verify, document, commit and push each item individually.
