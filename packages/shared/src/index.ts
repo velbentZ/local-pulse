@@ -11,3 +11,7 @@ export type { HeaderPair, MaterializedRequest } from './materialize.js';
 export { importCurl } from './curl/import.js';
 export { exportRequestSnippet } from './snippets.js';
 export type { SnippetFormat } from './snippets.js';
+export { inferJsonShape } from './json-types/infer.js';
+export type { JsonField, JsonShape, JsonValue } from './json-types/infer.js';
+export { generateResponseTypes } from './json-types/index.js';
+export type { ResponseTypeFormat } from './json-types/index.js';

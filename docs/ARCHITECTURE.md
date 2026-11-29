@@ -80,3 +80,20 @@ defaults or combine duplicate headers; browser Fetch also follows CORS
 and browser header restrictions. The Axios snippet assumes Axios 1.x
 in Node.js. Keep snippet generation local and treat the output as
 sensitive when the input request includes resolved secrets.
+
+## Response type generation
+
+The shared package infers JSON shape from sample data without IO. It
+merges array objects by key, treats an absent field separately from a
+field present with null, widens numeric samples when needed, and
+distinguishes an empty array's unknown element type from other observed
+values. Shape inference is bounded by nesting depth and value count.
+
+TypeScript emits interfaces and aliases. Go emits structs with JSON
+tags, using pointers for simple nullable or optional fields and raw
+JSON for unions or fields whose absence must be distinguished from
+null. If standard Go tags cannot express a JSON key, the corresponding
+object uses a raw-valued map. Pydantic targets v2 on Python 3.9+ and
+uses aliases for renamed fields. Missing optional attributes default to
+None; `model_dump(by_alias=True, exclude_unset=True)` preserves the
+sample's original keys and distinguishes omissions from explicit null.

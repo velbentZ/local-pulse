@@ -102,3 +102,15 @@
   from the roadmap; keep the app useful without configuring AI. Record
   and push the next precise checkpoint after items 05 and 06, then start
   the next top-level T3 thread in the same project root.
+
+## Phase 3
+
+- Item 05 complete: pure JSON shape inference and TypeScript, Go, and
+  Pydantic v2 emitters. Inference separates optional and nullable fields,
+  merges objects within arrays, and retains mixed kinds.
+- Verification: `npm run verify` passed all 79 tests across 10 files,
+  all 3 TypeScript checks and all 3 builds. The suite checked generated
+  TypeScript with its compiler, exercised Go JSON round trips with
+  Go 1.27.4, and compiled and validated generated Python with Python 3.9
+  and Pydantic 2.13.5 using temporary tools.
+- Next: item 06 (local API trust boundary and one-request HTTP runner).

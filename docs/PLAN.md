@@ -21,7 +21,7 @@ precise handoff and launch the next top-level T3 thread.
 | [x] | 02 | Shared version 1 request, collection and environment schemas | Reject unknown versions and malformed variants; read and write YAML with templated URLs and ordered duplicate rows |
 | [x] | 03 | Shared variable resolver and request materialization | Resolve nested references across URL/rows/auth/body; report missing and cyclic variables; preserve encoded duplicate query keys and reject malformed JSON at send resolution |
 | [x] | 04 | Shared shell-free cURL import and cURL/fetch/axios export | Parse quotes, multiline input, flags, query and bodies; reject unsupported file/substitution flags; representative round trips preserve materialized requests |
-| [ ] | 05 | Shared JSON inference and TS/Go/Pydantic emitters | Nested arrays/objects, null, optional fields, invalid identifiers and name collisions; generated outputs checked with language tooling where available |
+| [x] | 05 | Shared JSON inference and TS/Go/Pydantic emitters | Nested arrays/objects, null, optional fields, invalid identifiers and name collisions; generated outputs checked with language tooling where available |
 | [ ] | 06 | Local API boundary and single-request HTTP runner | Real local upstream validates auth/body/query, metrics, timeouts and size limits; reject bad origin/host, unsafe schemes and automatic redirects |
 | [ ] | 07 | Collection/request YAML file store and CRUD API | Temp workspace CRUD/rename, stable serialization, collision, traversal, symlink and corrupt YAML cases |
 | [ ] | 08 | Environment storage, secret resolution and local history | Temp workspace environment selection; secret resolution without exposing values in reads or history; bounded history across restart |
@@ -71,3 +71,24 @@ precise handoff and launch the next top-level T3 thread.
     Test quoting and multiline commands, repeated values, payload modes,
     unsupported inputs, an exact cURL round trip and JS snippet payloads
     received by an isolated capture. Verify, commit and push.
+
+### Phase 3 implementation details
+
+05. Export `inferJsonShape(value: JsonValue): JsonShape` and
+    `generateResponseTypes(value: JsonValue, format: ResponseTypeFormat, rootName?: string): string`.
+    Infer objects recursively across array samples with independent presence
+    and nullability. Use unions for mixed kinds, widen integers with
+    fractional numbers, and infer unknown for arrays with no elements.
+    Keep output deterministic and bounded. Emit named TypeScript interfaces,
+    Go structs, or Pydantic v2 classes, with top-level aliases or root
+    models for non-objects. Use escaped keys, aliases, reserved names and
+    unique identifiers; use raw JSON in Go wherever standard JSON struct
+    tags or pointers cannot preserve the input. Test inference first and
+    compile or exercise generated artifacts with installed language tools.
+
+06. Gate the local API using exact loopback Host/Origin checks and a
+    random token. Add a guarded token bootstrap and token-protected send
+    endpoint. Execute one materialized HTTP(S) request with Node HTTP,
+    explicit size and total time limits, ordered header tuples and no
+    redirect following. Test real loopback traffic, rejected inputs and
+    response metrics. Keep transport, trust checks and routes separate.
