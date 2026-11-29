@@ -221,3 +221,15 @@
   and use unresolved placeholders for secret references. No AI setup is
   needed for local use. Continue 11–13 after 09 and 10. Test first, run the
   full verification, and commit/push each item before the next checkpoint.
+
+## Phase 5
+
+- Item 09 complete: the workbench loads nested collections, a selectable
+  environment list and recent response metrics through one memory-only
+  API session. Lists retry independently; opening a request cancels the
+  obsolete read and displays its own loading and error states.
+- Verification: `npm run verify` passed 124 tests across 19 files, all
+  three TypeScript checks and all three production builds. New tests
+  exercise DOM interactions and read a real temporary YAML workspace
+  through the authenticated loopback API.
+- Next: item 10 (request editing, sending, saving and cURL/snippets).

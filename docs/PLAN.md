@@ -25,7 +25,7 @@ precise handoff and launch the next top-level T3 thread.
 | [x] | 06 | Local API boundary and single-request HTTP runner | Real local upstream validates auth/body/query, metrics, timeouts and size limits; reject bad origin/host, unsafe schemes and automatic redirects |
 | [x] | 07 | Collection/request YAML file store and CRUD API | Temp workspace CRUD/rename, stable serialization, collision, traversal, symlink and corrupt YAML cases |
 | [x] | 08 | Environment storage, secret resolution and local history | Temp workspace environment selection; secret resolution without exposing values in reads or history; bounded history across restart |
-| [ ] | 09 | Workbench shell, collection tree, environment picker and history | Interactions against real or integration test API, selection and loading/error/empty states |
+| [x] | 09 | Workbench shell, collection tree, environment picker and history | Interactions against real or integration test API, selection and loading/error/empty states |
 | [ ] | 10 | Request builder and import/export dialogs | Edit method, URL, query, headers, auth and JSON/form/raw; import cURL and export snippets; save and send local request |
 | [ ] | 11 | Response inspector and JSONPath | Status/time/size, headers, expandable and highlighted JSON, raw fallback, safe filtering and type export |
 | [ ] | 12 | Optional AI diagnosis | Disabled startup remains local; mocked local provider validates opt-in, redaction, error handling and 4xx/5xx triggers |
@@ -109,3 +109,19 @@ precise handoff and launch the next top-level T3 thread.
     references server-side only for send; keep secrets in an ignored local
     file and expose references in environment reads. Persist a capped history
     of safe, selected execution metadata, and test it across API restarts.
+
+### Phase 5 implementation details
+
+09. Load collection, environment and history indexes independently through
+    one memory-only API session. Display a nested disclosure list with
+    empty groups, an environment selector and latest response metrics.
+    Keep the active request and its loading/error state separate from the
+    indexes; cancel obsolete reads. Test selection, retries, empty states
+    and the client against the real workspace API.
+
+10. Extend the active request into a draft. Edit request fields and ordered
+    rows, import pasted cURL, and export snippets using unresolved secret
+    placeholders. New drafts save to a chosen collection and path;
+    existing requests save back to their file. Send the current draft,
+    refresh history and retain the HTTP result for item 11. Test saved
+    payloads, selected environments and successful and failed sends.
