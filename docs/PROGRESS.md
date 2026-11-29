@@ -303,3 +303,26 @@
   opt-in, redaction, error handling and no redirect following.
 - Next: item 13 (distribution, example workspace, README, clean-checkout
   regression against a local fixture).
+
+## Phase 6 handoff
+
+- Repository: [velbentZ/local-pulse](https://github.com/velbentZ/local-pulse),
+  in the project root on `main` tracking `origin/main`.
+- Completed: 01–12. Item 11: `faf1bc12a07acd3928e308c55d3b93467134f741`.
+  Item 12: `66a5c426c07e49e3ce9e86eda179c82cc912e9d8`. This documentation
+  checkpoint follows them; compare local HEAD to the live remote main.
+- Latest verification: 136 tests in 24 files, three TypeScript checks
+  and three production builds. For Go/Pydantic runtime checks, if still
+  installed, add `/tmp/localpulse-qa.WD4sUV/go/bin` to PATH and set
+  `LOCALPULSE_TEST_PYTHON=/tmp/localpulse-qa.WD4sUV/python/bin/python`.
+- Begin item 13: serve the built browser workbench from Node on the same
+  loopback origin, add a runnable example workspace and a local HTTP
+  fixture, document one-command startup, and verify from a clean checkout.
+  With no AI configuration or opt-in the full request workflow is local.
+  Keep dev proxy behavior, the token and Host/Origin boundary, and same
+  origin relative `/api` paths. Document optional provider configuration
+  from [ARCHITECTURE.md](ARCHITECTURE.md); no credentials in examples.
+  The API currently starts in `packages/server/src/main.ts` and uses
+  `LOCALPULSE_WORKSPACE` relative to the npm invocation directory.
+- Verify, document, commit, and push item 13 individually. Confirm the
+  remote is current before final handoff. No new thread after item 13.
