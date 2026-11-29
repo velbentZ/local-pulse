@@ -22,7 +22,7 @@ precise handoff and launch the next top-level T3 thread.
 | [x] | 03 | Shared variable resolver and request materialization | Resolve nested references across URL/rows/auth/body; report missing and cyclic variables; preserve encoded duplicate query keys and reject malformed JSON at send resolution |
 | [x] | 04 | Shared shell-free cURL import and cURL/fetch/axios export | Parse quotes, multiline input, flags, query and bodies; reject unsupported file/substitution flags; representative round trips preserve materialized requests |
 | [x] | 05 | Shared JSON inference and TS/Go/Pydantic emitters | Nested arrays/objects, null, optional fields, invalid identifiers and name collisions; generated outputs checked with language tooling where available |
-| [ ] | 06 | Local API boundary and single-request HTTP runner | Real local upstream validates auth/body/query, metrics, timeouts and size limits; reject bad origin/host, unsafe schemes and automatic redirects |
+| [x] | 06 | Local API boundary and single-request HTTP runner | Real local upstream validates auth/body/query, metrics, timeouts and size limits; reject bad origin/host, unsafe schemes and automatic redirects |
 | [ ] | 07 | Collection/request YAML file store and CRUD API | Temp workspace CRUD/rename, stable serialization, collision, traversal, symlink and corrupt YAML cases |
 | [ ] | 08 | Environment storage, secret resolution and local history | Temp workspace environment selection; secret resolution without exposing values in reads or history; bounded history across restart |
 | [ ] | 09 | Workbench shell, collection tree, environment picker and history | Interactions against real or integration test API, selection and loading/error/empty states |

@@ -114,3 +114,14 @@
   Go 1.27.4, and compiled and validated generated Python with Python 3.9
   and Pydantic 2.13.5 using temporary tools.
 - Next: item 06 (local API trust boundary and one-request HTTP runner).
+
+- Item 06 complete: loopback Host and Origin checks, guarded token
+  bootstrap, and a token-protected single-request HTTP API. The runner
+  tracks ordered headers, elapsed time and actual body bytes, limits
+  requests and responses, and returns redirects without following them.
+- Verification: `npm run verify` passed all 102 tests across 13 files,
+  all 3 TypeScript checks and all 3 builds, with Go and Pydantic checks
+  enabled. An isolated Vite smoke check reached the health/token routes,
+  rejected a foreign origin, and sent one request to a loopback fixture.
+- Next: item 07 (collection and request YAML storage and CRUD), then
+  item 08 (environments, local secrets and request history).

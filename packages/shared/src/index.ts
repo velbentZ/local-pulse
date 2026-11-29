@@ -15,3 +15,6 @@ export { inferJsonShape } from './json-types/infer.js';
 export type { JsonField, JsonShape, JsonValue } from './json-types/infer.js';
 export { generateResponseTypes } from './json-types/index.js';
 export type { ResponseTypeFormat } from './json-types/index.js';
+export { isHttpToken, parseHttpUrl, validHeaderValue } from './materialize.js';
+export { maxHttpTimeoutMs, sendRequestSchema } from './http-run.js';
+export type { HttpRunResult, SendRequest } from './http-run.js';

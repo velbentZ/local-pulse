@@ -97,3 +97,31 @@ object uses a raw-valued map. Pydantic targets v2 on Python 3.9+ and
 uses aliases for renamed fields. Missing optional attributes default to
 None; `model_dump(by_alias=True, exclude_unset=True)` preserves the
 sample's original keys and distinguishes omissions from explicit null.
+
+## Local API and runner
+
+The server listens on `127.0.0.1` and validates the socket addresses and
+exact local Host. If supplied, Origin must match that Host; cross-origin
+Fetch Metadata is denied. Development explicitly allows the frontend
+Host on port 5173, and the Vite proxy preserves the incoming Host and
+does not add CORS headers. Forwarded headers do not establish trust.
+
+`GET /api/health` stays available without a token inside the Host/Origin
+boundary. `GET /api/session` requires `X-LocalPulse-Bootstrap: 1` and
+returns a fresh token for each server startup. Clients retain it in
+memory and send it as `X-LocalPulse-Token` for `POST /api/send` and
+future workspace routes. API responses are not cached. The send route
+accepts JSON matching the shared `SendRequest` contract (a v1 request
+document and optional timeout). It materializes the document before
+transport; environment selection and secret lookup will extend this
+step. An upstream HTTP response is returned as data even when its
+status code is a redirect or an error.
+
+The runner issues one HTTP(S) exchange with no retries or redirect
+following. It uses a 10-second default total timeout (up to 60 seconds
+when specified), a 1 MiB outbound body limit, a 4 MiB upstream body
+limit, and separate header and API JSON envelope limits. Body size is
+measured in bytes before text decoding. UTF-8 text is returned directly;
+binary or content-encoded bytes are returned in base64. Node manages
+HTTP framing; tunnel/upgrade and hop-by-hop request headers are
+unsupported.
