@@ -3,13 +3,17 @@ import { materializeRequest, sendRequestSchema } from '@localpulse/shared';
 import { ApiBodyError, readJson, reply } from './api-response.js';
 import { HttpRunError, runHttpRequest } from './http-runner.js';
 import { singleHeader } from './local-access.js';
+import type { EnvironmentStore } from './workspace/environments.js';
+import type { HistoryStore } from './workspace/history.js';
 
 const runStatus = {
   invalid_request: 400, request_too_large: 413, response_too_large: 502,
   timeout: 504, upstream_failed: 502, aborted: 502,
 } as const;
 
-export async function sendRequest(request: IncomingMessage, response: ServerResponse) {
+export async function sendRequest(
+  request: IncomingMessage, response: ServerResponse, environments: EnvironmentStore, history: HistoryStore,
+) {
   const type = singleHeader(request, 'content-type')?.split(';', 1)[0]?.trim().toLowerCase();
   if (type !== 'application/json') {
     reply(response, 415, { error: 'Expected application/json' }, true);
@@ -25,12 +29,22 @@ export async function sendRequest(request: IncomingMessage, response: ServerResp
     }
     let wire;
     try {
-      wire = materializeRequest(validated.data.request);
+      const { environment } = validated.data;
+      const variables = environment === undefined ? undefined : await environments.resolve(environment);
+      wire = materializeRequest(validated.data.request, variables);
     } catch {
       reply(response, 400, { error: 'Could not materialize the request' });
       return;
     }
     const result = await runHttpRequest(wire, { timeoutMs: validated.data.timeoutMs, signal: controller.signal });
+    try {
+      await history.append(result);
+    } catch {
+      // The upstream request already ran. Preserve its result if only the
+      // local history failed, so the caller does not retry the request.
+      reply(response, 200, { ...result, historyRecorded: false });
+      return;
+    }
     reply(response, 200, result);
   } catch (error: unknown) {
     if (error instanceof HttpRunError) {

@@ -2,15 +2,22 @@ import { createServer } from 'node:http';
 import type { Server } from 'node:http';
 import { resolve } from 'node:path';
 import { reply } from './api-response.js';
+import { isEnvironmentRoute, serveEnvironments, serveHistory } from './environment-route.js';
 import { createLocalAccess, singleHeader } from './local-access.js';
 import { sendRequest } from './send-route.js';
-
 import { isCollectionRoute, serveCollections } from './workspace-route.js';
+import { EnvironmentStore } from './workspace/environments.js';
+import { WorkspaceQueue } from './workspace/files.js';
+import { HistoryStore } from './workspace/history.js';
 import { WorkspaceStore } from './workspace/store.js';
 
 export function createApp(options: { developmentHost?: string; workspaceRoot?: string } = {}): Server {
   const access = createLocalAccess(options.developmentHost);
-  const workspace = new WorkspaceStore(resolve(options.workspaceRoot ?? '.localpulse'));
+  const root = resolve(options.workspaceRoot ?? '.localpulse');
+  const queue = new WorkspaceQueue();
+  const workspace = new WorkspaceStore(root, queue);
+  const environments = new EnvironmentStore(root, queue);
+  const history = new HistoryStore(root, queue);
   return createServer((request, response) => {
     if (!access.allows(request)) {
       reply(response, 403, { error: 'Local API access denied' }, true);
@@ -29,13 +36,20 @@ export function createApp(options: { developmentHost?: string; workspaceRoot?: s
       return;
     }
     const send = request.url === '/api/send' && request.method === 'POST';
-    if (send || isCollectionRoute(request.url)) {
+    const collection = isCollectionRoute(request.url);
+    const environment = isEnvironmentRoute(request.url);
+    const historyRoute = request.url === '/api/history';
+    if (send || collection || environment || historyRoute) {
       if (!access.authenticates(request)) {
         reply(response, 401, { error: 'Local API token required' }, true);
       } else if (send) {
-        void sendRequest(request, response);
-      } else {
+        void sendRequest(request, response, environments, history);
+      } else if (collection) {
         void serveCollections(request, response, workspace);
+      } else if (environment) {
+        void serveEnvironments(request, response, environments);
+      } else {
+        void serveHistory(request, response, history);
       }
       return;
     }

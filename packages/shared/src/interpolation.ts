@@ -5,7 +5,9 @@ const maxDepth = 64;
 const maxSize = 8 * 1024 * 1024;
 const maxReferences = 100_000;
 
-export function interpolateTemplate(template: string, variables: Readonly<Record<string, string>>): string {
+export type TemplateVariables = Readonly<Record<string, string | { readonly literal: string }>>;
+
+export function interpolateTemplate(template: string, variables: TemplateVariables): string {
   let references = 0;
 
   function expand(source: string, chain: readonly string[]): string {
@@ -28,7 +30,8 @@ export function interpolateTemplate(template: string, variables: Readonly<Record
       if (++references > maxReferences) throw new Error('Template reference limit exceeded');
       if (!Object.hasOwn(variables, name)) throw new Error(`Missing variable: ${path.join(' -> ')}`);
       append(source.slice(offset, match.index));
-      append(expand(variables[name]!, path));
+      const value = variables[name]!;
+      append(typeof value === 'string' ? expand(value, path) : value.literal);
       offset = match.index + match[0].length;
     }
     append(source.slice(offset));

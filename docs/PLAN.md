@@ -24,7 +24,7 @@ precise handoff and launch the next top-level T3 thread.
 | [x] | 05 | Shared JSON inference and TS/Go/Pydantic emitters | Nested arrays/objects, null, optional fields, invalid identifiers and name collisions; generated outputs checked with language tooling where available |
 | [x] | 06 | Local API boundary and single-request HTTP runner | Real local upstream validates auth/body/query, metrics, timeouts and size limits; reject bad origin/host, unsafe schemes and automatic redirects |
 | [x] | 07 | Collection/request YAML file store and CRUD API | Temp workspace CRUD/rename, stable serialization, collision, traversal, symlink and corrupt YAML cases |
-| [ ] | 08 | Environment storage, secret resolution and local history | Temp workspace environment selection; secret resolution without exposing values in reads or history; bounded history across restart |
+| [x] | 08 | Environment storage, secret resolution and local history | Temp workspace environment selection; secret resolution without exposing values in reads or history; bounded history across restart |
 | [ ] | 09 | Workbench shell, collection tree, environment picker and history | Interactions against real or integration test API, selection and loading/error/empty states |
 | [ ] | 10 | Request builder and import/export dialogs | Edit method, URL, query, headers, auth and JSON/form/raw; import cURL and export snippets; save and send local request |
 | [ ] | 11 | Response inspector and JSONPath | Status/time/size, headers, expandable and highlighted JSON, raw fallback, safe filtering and type export |

@@ -12,9 +12,15 @@ export async function start(server: Server) {
   return 'http://127.0.0.1:' + (server.address() as AddressInfo).port;
 }
 
-afterEach(async () => {
-  await Promise.all(servers.splice(0).map((server) => new Promise<void>((resolve, reject) => {
+export async function stop(server: Server) {
+  const index = servers.indexOf(server);
+  if (index >= 0) servers.splice(index, 1);
+  await new Promise<void>((resolve, reject) => {
     server.close((error) => error ? reject(error) : resolve());
     server.closeAllConnections();
-  })));
+  });
+}
+
+afterEach(async () => {
+  await Promise.all(servers.splice(0).map(stop));
 });

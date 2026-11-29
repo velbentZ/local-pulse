@@ -112,10 +112,10 @@ returns a fresh token for each server startup. Clients retain it in
 memory and send it as `X-LocalPulse-Token` for `POST /api/send` and
 future workspace routes. API responses are not cached. The send route
 accepts JSON matching the shared `SendRequest` contract (a v1 request
-document and optional timeout). It materializes the document before
-transport; environment selection and secret lookup will extend this
-step. An upstream HTTP response is returned as data even when its
-status code is a redirect or an error.
+document, optional environment ID and optional timeout). It resolves the
+selected environment and materializes the document before transport. An
+upstream HTTP response is returned as data even when its status code is
+a redirect or an error.
 
 The runner issues one HTTP(S) exchange with no retries or redirect
 following. It uses a 10-second default total timeout (up to 60 seconds
@@ -157,3 +157,34 @@ YAML, and serializes operations within the server. YAML writes stage the
 complete file beside its target and publish it atomically. The workspace
 should be managed by one server at a time in a directory the user
 controls.
+
+## Environments, local secrets and history
+
+- `GET /api/environments` returns `{ environments }`: sorted entries
+  `{ path, name }`, or `{ path, invalid: true }` for invalid documents.
+  `/api/environments/:id` uses the same GET, POST, PUT, PATCH and DELETE
+  conventions as collection documents. Environments are stored at
+  `environments/<id>.yaml` and use the version 1 environment schema.
+- Choose an environment by adding `"environment": "<id>"` to a send.
+  Literal environment strings may refer to other variables. To use a
+  local secret, define the environment variable as, for example,
+  `token: { secret: dev-token }`, and add a quoted `dev-token` string to
+  the top-level mapping in `secrets.local.yaml` at the workspace root.
+  Store values in that file with user-only permissions and keep it out
+  of version control. Secret values are treated as literal text, even
+  when they contain template braces. There is no secret management or
+  resolved-variable route. A missing variable stops the send before any
+  upstream request.
+- `GET /api/history` returns `{ entries }` with the latest completed HTTP
+  exchanges first, including non-2xx responses. Each entry contains only
+  `id`, `at` (UTC), `status`, `elapsedMs`, and `sizeBytes`. It omits URLs,
+  headers, query values, credentials and request and response bodies.
+  The most recent 100 entries persist in `history.local.yaml`. If a
+  history write fails after a send, the send returns the upstream result
+  with `historyRecorded: false`, so the caller can distinguish it from a
+  failed request. Both local files match the repository's
+  `*.local.yaml` ignore rule; apply it to external workspaces too.
+
+These routes use the same loopback and token checks as the collection
+API. The send response still contains the upstream's actual body and
+headers, including any values that upstream deliberately echoes.

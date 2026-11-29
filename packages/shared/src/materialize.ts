@@ -1,4 +1,4 @@
-import { interpolateTemplate } from './interpolation.js';
+import { interpolateTemplate, type TemplateVariables } from './interpolation.js';
 import type { RequestBody, RequestDocument, RequestRow } from './schema/request.js';
 
 type TextResolver = (text: string) => string;
@@ -63,7 +63,7 @@ function basicCredentials(username: string, password: string): string {
 }
 
 export function materializeRequest(
-  request: RequestDocument, variables: Readonly<Record<string, string>> = {},
+  request: RequestDocument, variables: TemplateVariables = {},
 ): MaterializedRequest {
   const resolve: TextResolver = (text) => interpolateTemplate(text, variables);
   const url = parseHttpUrl(resolve(request.url));

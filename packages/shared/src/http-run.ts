@@ -6,6 +6,7 @@ export const maxHttpTimeoutMs = 60_000;
 
 export const sendRequestSchema = z.strictObject({
   request: requestSchema,
+  environment: z.string().max(80).optional(),
   timeoutMs: z.number().int().min(1).max(maxHttpTimeoutMs).optional(),
 });
 
@@ -19,4 +20,9 @@ export interface HttpRunResult {
   sizeBytes: number;
   body: string;
   bodyEncoding: 'utf8' | 'base64';
+}
+
+
+export interface SendResult extends HttpRunResult {
+  historyRecorded?: false;
 }

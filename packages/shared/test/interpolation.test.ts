@@ -30,3 +30,9 @@ describe('interpolateTemplate', () => {
       .toThrow(/size/i);
   });
 });
+
+
+it('leaves literal variables opaque when referenced through a nested template', () => {
+  const variables = { auth: 'Bearer {{ token }}', token: { literal: '{{missing}}' } };
+  expect(shared.interpolateTemplate('{{auth}}/{{token}}', variables)).toBe('Bearer {{missing}}/{{missing}}');
+});

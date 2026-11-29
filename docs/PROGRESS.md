@@ -175,3 +175,14 @@
   3 TypeScript checks and all 3 production builds. Tests exercised real
   loopback HTTP, temporary files, symlink boundaries and untrusted YAML.
 - Next: item 08 (environments, secret resolution and bounded history).
+
+- Item 08 complete: token-protected environment YAML CRUD, server-only
+  secret lookup during sends, and durable history limited to 100 HTTP
+  response summaries. Local secrets are kept as opaque text. History
+  persists no URL, headers, credential values, query values, or bodies.
+- Verification: `npm run verify` passed 122 tests across 17 files, all
+  3 TypeScript checks and all 3 production builds. The real loopback
+  tests exercised CRUD, request materialization, non-2xx results, history
+  across restart, malformed history and blocked secret symlinks.
+- Next: item 09 (workbench shell, collection tree, environment picker
+  and history), followed by 10 (request builder and import/export).

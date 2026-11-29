@@ -2,6 +2,7 @@ import { createServer, request } from 'node:http';
 import { expect, test } from 'vitest';
 import { createApp } from '../src/app.js';
 import { start } from './http-fixture.js';
+import { tempWorkspace } from './workspace-fixture.js';
 
 const bootstrapHeaders = { 'x-localpulse-bootstrap': '1' };
 const getSession = (base: string) => fetch(base + '/api/session', { headers: bootstrapHeaders });
@@ -60,7 +61,7 @@ test('keeps the token stable for a server and rejects missing, invalid or stale 
 });
 
 test('runs one authenticated, materialized request and returns the upstream response and metrics', async () => {
-  const app = await start(createApp());
+  const app = await start(createApp({ workspaceRoot: await tempWorkspace() }));
   const upstream = await start(createServer(async (req, res) => {
     const chunks = [];
     for await (const chunk of req) chunks.push(chunk);
