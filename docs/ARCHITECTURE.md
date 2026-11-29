@@ -205,3 +205,11 @@ become replaceable markers. Basic authentication uses one marker for the
 encoded credentials when either field depends on a secret. The browser
 never reads the secrets file. User-entered literal values may appear in
 snippets, just as they do in the draft.
+
+The response inspector preserves header order and duplicates. It displays
+UTF-8 or Base64 source as text and creates a bounded disclosure preview
+for parsed JSON. JSONPath supports root, direct fields, quoted property
+names, nonnegative indices and wildcards. It uses own properties only,
+limits paths to 32 steps and intermediate results to 1,000 matches, and
+does not evaluate scripts or support recursive descent. Type export calls
+the shared generator on the full response JSON, independent of filtering.

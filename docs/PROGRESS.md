@@ -279,3 +279,15 @@
   preserve complete local use with AI disabled. Then 13: runnable
   distribution, example workspace, README and clean-checkout exercise.
   Test, verify, document, commit and push each item individually.
+
+## Phase 6
+
+- Item 11 complete: the response inspector shows status, elapsed time,
+  bytes and ordered duplicate headers. It displays highlighted, expandable
+  JSON, bounded JSONPath matches, raw UTF-8 or Base64, and shared TypeScript,
+  Go and Pydantic type output. Inspector state resets for each exchange.
+- Verification: `npm run verify` passed 132 tests in 22 files, all three
+  TypeScript checks and all three production builds, with Go and Pydantic
+  runtime checks. Coverage includes JSONPath grammar and limits, response
+  rendering and all three export options.
+- Next: item 12 (optional provider diagnosis for opted-in HTTP failures).

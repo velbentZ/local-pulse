@@ -1,5 +1,5 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import { useEffect, useId, useState } from 'react';
+import { Modal } from './modal';
 import { importCurl } from '@localpulse/shared';
 import type { EnvironmentDocument, RequestDocument, SnippetFormat } from '@localpulse/shared';
 import { api } from './api';
@@ -7,25 +7,6 @@ import type { CollectionEntry, RequestLocation } from './api';
 import { buildSnippet } from './draft';
 import { TextField } from './request-fields';
 import { errorText, Resource, useResource } from './resource';
-
-function Modal({ title, onDismiss, children, busy = false }: {
-  title: string; onDismiss: () => void; children: ReactNode; busy?: boolean;
-}) {
-  const id = useId();
-  const ref = useRef<HTMLDialogElement>(null);
-  useLayoutEffect(() => {
-    const dialog = ref.current!;
-    dialog.showModal();
-    return () => { if (dialog.open) dialog.close(); };
-  }, []);
-  return <dialog ref={ref} aria-labelledby={id} onCancel={event => {
-    event.preventDefault();
-    if (!busy) onDismiss();
-  }}>
-    <h2 id={id}>{title}</h2>
-    {children}
-  </dialog>;
-}
 
 export function ImportDialog({ onDismiss, onImport }: {
   onDismiss: () => void; onImport: (value: RequestDocument) => void;

@@ -6,6 +6,7 @@ import type { CollectionEntry, RequestLocation } from './api';
 import { newDraft, validateDraft, validateLocation } from './draft';
 import { ExportDialog, ImportDialog, SaveDialog } from './request-dialogs';
 import { AuthFields, BodyFields, Rows, TextField } from './request-fields';
+import { ResponseInspector } from './response-inspector';
 import { errorText } from './resource';
 
 export type DraftGuard = { busy: boolean; dirty: boolean };
@@ -30,6 +31,7 @@ export function RequestEditor({ initial, initialLocation, context }: {
   const [saveError, setSaveError] = useState('');
   const [notice, setNotice] = useState('');
   const [response, setResponse] = useState<SendResult>();
+  const [exchange, setExchange] = useState(0);
   const created = useRef(new Set<string>());
   const { guard } = context;
 
@@ -80,6 +82,7 @@ export function RequestEditor({ initial, initialLocation, context }: {
   function send() {
     void run('send', async () => {
       setResponse(undefined);
+      setExchange(value => value + 1);
       const request = validateDraft(draft);
       const result = await api.send({ request, ...(context.environment ? { environment: context.environment } : {}) });
       setResponse(result);
@@ -114,11 +117,7 @@ export function RequestEditor({ initial, initialLocation, context }: {
       <AuthFields auth={draft.auth} onChange={auth => edit({ auth })} />
       <BodyFields body={draft.body} onChange={body => edit({ body })} />
     </fieldset>
-    {response && <section className="send-result" aria-label="Latest response">
-      <h2>Response</h2>
-      <p role="status"><strong>{response.status} {response.statusText}</strong> {response.elapsedMs} ms / {response.sizeBytes} B</p>
-      {response.historyRecorded === false && <p className="problem">The response could not be added to history.</p>}
-    </section>}
+    {response && <ResponseInspector key={exchange} result={response} />}
     {dialog === 'import' && <ImportDialog onDismiss={() => setDialog(undefined)} onImport={document => {
       edit(document);
       setDialog(undefined);

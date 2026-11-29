@@ -27,7 +27,7 @@ precise handoff and launch the next top-level T3 thread.
 | [x] | 08 | Environment storage, secret resolution and local history | Temp workspace environment selection; secret resolution without exposing values in reads or history; bounded history across restart |
 | [x] | 09 | Workbench shell, collection tree, environment picker and history | Interactions against real or integration test API, selection and loading/error/empty states |
 | [x] | 10 | Request builder and import/export dialogs | Edit method, URL, query, headers, auth and JSON/form/raw; import cURL and export snippets; save and send local request |
-| [ ] | 11 | Response inspector and JSONPath | Status/time/size, headers, expandable and highlighted JSON, raw fallback, safe filtering and type export |
+| [x] | 11 | Response inspector and JSONPath | Status/time/size, headers, expandable and highlighted JSON, raw fallback, safe filtering and type export |
 | [ ] | 12 | Optional AI diagnosis | Disabled startup remains local; mocked local provider validates opt-in, redaction, error handling and 4xx/5xx triggers |
 | [ ] | 13 | Distribution, example workspace, README and regression | Clean checkout installs, starts both packages, loads the example and sends a request to a local fixture without a cloud account |
 
@@ -125,3 +125,11 @@ precise handoff and launch the next top-level T3 thread.
     existing requests save back to their file. Send the current draft,
     refresh history and retain the HTTP result for item 11. Test saved
     payloads, selected environments and successful and failed sends.
+
+### Phase 6 implementation details
+
+11. Inspect the full response below the editor. Preserve ordered duplicate
+    headers and display UTF-8 source or Base64 without rendering upstream
+    markup. Make JSON a lazy disclosure tree; JSONPath is a bounded child
+    selector and type generation uses the entire parsed response. Start
+    each exchange with a fresh inspector.
