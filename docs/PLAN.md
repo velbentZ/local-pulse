@@ -26,7 +26,7 @@ precise handoff and launch the next top-level T3 thread.
 | [x] | 07 | Collection/request YAML file store and CRUD API | Temp workspace CRUD/rename, stable serialization, collision, traversal, symlink and corrupt YAML cases |
 | [x] | 08 | Environment storage, secret resolution and local history | Temp workspace environment selection; secret resolution without exposing values in reads or history; bounded history across restart |
 | [x] | 09 | Workbench shell, collection tree, environment picker and history | Interactions against real or integration test API, selection and loading/error/empty states |
-| [ ] | 10 | Request builder and import/export dialogs | Edit method, URL, query, headers, auth and JSON/form/raw; import cURL and export snippets; save and send local request |
+| [x] | 10 | Request builder and import/export dialogs | Edit method, URL, query, headers, auth and JSON/form/raw; import cURL and export snippets; save and send local request |
 | [ ] | 11 | Response inspector and JSONPath | Status/time/size, headers, expandable and highlighted JSON, raw fallback, safe filtering and type export |
 | [ ] | 12 | Optional AI diagnosis | Disabled startup remains local; mocked local provider validates opt-in, redaction, error handling and 4xx/5xx triggers |
 | [ ] | 13 | Distribution, example workspace, README and regression | Clean checkout installs, starts both packages, loads the example and sends a request to a local fixture without a cloud account |

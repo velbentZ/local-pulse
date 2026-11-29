@@ -1,16 +1,18 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { api } from './api';
 import type { RequestLocation } from './api';
 import { CollectionTree } from './collection-tree';
 import { Resource, useResource } from './resource';
 
-function OpenRequest({ location }: { location: RequestLocation }) {
+import { RequestEditor } from './request-editor';
+import type { DraftGuard, EditorContext } from './request-editor';
+
+function OpenRequest({ location, context }: { location: RequestLocation; context: EditorContext }) {
   const load = useCallback((signal: AbortSignal) => api.request(location, signal), [location]);
   const request = useResource(load);
-  return <Resource resource={request}>{document => <>
-    <h2>{document.name}</h2>
-    <p className="endpoint"><strong>{document.method}</strong> <code>{document.url}</code></p>
-  </>}</Resource>;
+  return <Resource resource={request}>{initial =>
+    <RequestEditor initial={initial} initialLocation={location} context={context} />
+  }</Resource>;
 }
 
 export function App() {
@@ -19,6 +21,31 @@ export function App() {
   const history = useResource(api.history);
   const [location, setLocation] = useState<RequestLocation>();
   const [environment, setEnvironment] = useState('');
+  const [savedDraft, setSavedDraft] = useState<RequestLocation>();
+  const [editorKey, setEditorKey] = useState(0);
+  const guard = useRef<DraftGuard>({ busy: false, dirty: false });
+  const available = collections.state.status === 'ready' ? collections.state.value.collections : [];
+  const context: EditorContext = {
+    collections: available,
+    environment,
+    guard,
+    onSaved: target => {
+      if (!location) setSavedDraft(target);
+      collections.reload();
+    },
+    onCollectionCreated: collections.reload,
+    onSent: history.reload,
+  };
+
+  function open(next?: RequestLocation) {
+    const current = location ?? savedDraft;
+    if (next && next.collection === current?.collection && next.path === current.path) return;
+    if (guard.current.busy || (guard.current.dirty && !window.confirm('Discard unsaved request changes?'))) return;
+    guard.current.dirty = false;
+    setSavedDraft(undefined);
+    setLocation(next);
+    setEditorKey(key => key + 1);
+  }
 
   return <main className="workbench">
     <header className="masthead">
@@ -42,19 +69,17 @@ export function App() {
     </header>
     <div className="panes">
       <nav className="pane sidebar" aria-labelledby="collections-heading">
-        <h2 id="collections-heading">Collections</h2>
+        <div className="pane-heading">
+          <h2 id="collections-heading">Collections</h2>
+          <button type="button" onClick={() => open()}>New request</button>
+        </div>
         <Resource resource={collections}>{index =>
-          <CollectionTree collections={index.collections} selected={location} onSelect={setLocation} />
+          <CollectionTree collections={index.collections} selected={location ?? savedDraft} onSelect={open} />
         }</Resource>
       </nav>
       <section className="pane request-pane" aria-label="Request">
-        {location ? <>
-          <p className="path">{location.collection}/{location.path}</p>
-          <OpenRequest location={location} />
-        </> : <div className="welcome">
-          <h2>Request workbench</h2>
-          <p className="muted">Open a request from your collections to get started.</p>
-        </div>}
+        {location ? <OpenRequest key={editorKey} location={location} context={context} />
+          : <RequestEditor key={editorKey} context={context} />}
       </section>
       <aside className="pane history" aria-labelledby="history-heading">
         <h2 id="history-heading">History</h2>

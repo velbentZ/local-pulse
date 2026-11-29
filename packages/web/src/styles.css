@@ -56,3 +56,47 @@ summary { cursor: pointer; padding-block: .28rem; font-weight: 600; }
   .panes { grid-template-columns: minmax(0, 1fr); }
   .sidebar { border-right: 0; border-bottom: 1px solid var(--rule); }
 }
+
+.pane-heading, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.pane-heading { margin-bottom: .75rem; justify-content: space-between; }
+.pane .pane-heading h2 { margin: 0; }
+.pane-heading button { font-size: .8rem; }
+.actions { justify-content: flex-end; margin-block: .75rem; }
+.editor-actions { justify-content: flex-start; }
+.primary { color: white; background: var(--accent); border-color: var(--accent); }
+button.primary:hover:not(:disabled) { background: #11415b; }
+button:disabled { opacity: .6; }
+.field { display: grid; gap: .18rem; min-width: 0; font-size: .9rem; }
+.field input, .field textarea, .field select {
+  width: 100%; min-width: 0; padding: .42rem .55rem; border: 1px solid var(--rule);
+  border-radius: .25rem; background: white;
+}
+.field input, .field textarea { font-family: var(--mono); }
+.field textarea { resize: vertical; }
+.editor-fields { display: grid; gap: .8rem; margin-top: 1rem; }
+.editor-fields fieldset {
+  min-width: 0; display: grid; gap: .55rem; padding: .65rem .8rem .8rem; border: 1px solid var(--rule);
+}
+.editor-fields fieldset button { justify-self: start; }
+.editor-fields legend { padding-inline: .3rem; font-weight: 600; }
+.endpoint-fields { display: grid; grid-template-columns: minmax(5rem, 8rem) minmax(0, 1fr); gap: .55rem; }
+.request-row {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto; gap: .45rem; align-items: end;
+}
+.request-row button, .enable-row { font-size: .8rem; margin-bottom: .1rem; }
+.enable-row { display: flex; align-items: center; gap: .2rem; padding-block: .35rem; }
+dialog {
+  position: fixed; margin: auto; width: min(36rem, calc(100% - 2rem)); max-height: calc(100% - 2rem);
+  overflow: auto; padding: 1.2rem; border: 1px solid var(--rule); border-radius: .4rem;
+  background: var(--paper); color: var(--ink);
+}
+dialog::backdrop { background: rgb(20 41 55 / 45%); }
+dialog h2 { margin-bottom: .7rem; font-weight: 700; font-size: 1.25rem; }
+dialog .field, dialog .muted { margin-block: .55rem; }
+.send-result { margin-top: 1.25rem; padding-top: .9rem; border-top: 1px solid var(--rule); }
+
+@media (max-width: 650px) {
+  .request-row { grid-template-columns: auto minmax(0, 1fr); }
+  .request-row .field { grid-column: 2; }
+  .request-row button { grid-column: 2; }
+}

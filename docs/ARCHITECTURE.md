@@ -188,3 +188,20 @@ controls.
 These routes use the same loopback and token checks as the collection
 API. The send response still contains the upstream's actual body and
 headers, including any values that upstream deliberately echoes.
+
+## Browser workbench
+
+The collection list is a nested disclosure list. Opening a file fetches
+its document; changes remain in the current draft until the user saves.
+New files use POST and existing files use PUT. Saving a new draft can
+create its collection first. Sending a draft uses the selected environment
+ID and leaves the file unchanged. The workbench refreshes history when
+it receives an HTTP response, even for non-2xx status codes.
+
+The browser parses pasted cURL as text and generates cURL, Fetch and
+Axios snippets using the shared package. The selected environment is read
+as a document: literal variables can be interpolated and secret references
+become replaceable markers. Basic authentication uses one marker for the
+encoded credentials when either field depends on a secret. The browser
+never reads the secrets file. User-entered literal values may appear in
+snippets, just as they do in the draft.

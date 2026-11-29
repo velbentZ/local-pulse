@@ -233,3 +233,14 @@
   exercise DOM interactions and read a real temporary YAML workspace
   through the authenticated loopback API.
 - Next: item 10 (request editing, sending, saving and cURL/snippets).
+
+- Item 10 complete: edit method, URL, duplicate or disabled query/header
+  rows, auth and body; import cURL, generate cURL/Fetch/Axios snippets,
+  create or update a YAML request, and send the current draft separately.
+  The response summary shows status, time, bytes and any history write
+  failure. A failed transport send clears the prior response.
+- Verification: `npm run verify` passed 128 tests across 20 files, all
+  three TypeScript checks and all three production builds. Browser DOM
+  tests use a mocked local API; real loopback integration covers create,
+  update, send and history. The full run included Go and Pydantic checks.
+- Next: item 11 (response inspector, JSONPath and type export).
