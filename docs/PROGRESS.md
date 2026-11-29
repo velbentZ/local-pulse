@@ -125,3 +125,42 @@
   rejected a foreign origin, and sent one request to a loopback fixture.
 - Next: item 07 (collection and request YAML storage and CRUD), then
   item 08 (environments, local secrets and request history).
+
+## Phase 3 handoff
+
+- Repository: [velbentZ/local-pulse](https://github.com/velbentZ/local-pulse),
+  in the project root on `main` tracking `origin/main`.
+- Completed: 01–06. Item 05 implementation:
+  `0a978ffb2f6466058b2b5d58ab5ffbe3784d1f16`. Latest implementation
+  (item 06): `6f12de3195fbab42a0d35fb261ad3b9e84d53dfa`.
+  This documentation checkpoint follows it; use `git rev-parse HEAD`
+  and `git ls-remote origin refs/heads/main` to verify the checkpoint.
+- At the latest implementation, `npm run verify` passed 102 tests in
+  13 files, all 3 `tsc --noEmit` checks and all 3 builds. Go 1.27.4
+  and Python 3.9 with Pydantic 2.13.5 were available in a temporary
+  environment for this run. The generated TypeScript uses the repo's
+  compiler. The Go runtime check skips if `go` is absent; use
+  `LOCALPULSE_TEST_PYTHON` to select a Python with Pydantic v2 for its
+  runtime check. Neither toolchain is a LocalPulse runtime dependency.
+- Shared exports now include `inferJsonShape`, `generateResponseTypes`,
+  `JsonValue`, `ResponseTypeFormat`, `sendRequestSchema`,
+  `SendRequest` and `HttpRunResult`. Type formats are `typescript`,
+  `go` and `pydantic`.
+- The local API now has `GET /api/health`, `GET /api/session` with
+  `X-LocalPulse-Bootstrap: 1`, and `POST /api/send` with
+  `X-LocalPulse-Token`. All routes check the local socket and exact
+  Host/Origin. Apply the same token gate to the storage and history
+  routes. Vite explicitly preserves the development Host; the
+  browser should use relative `/api` URLs. `runHttpRequest` accepts
+  the shared wire request and returns the status, ordered response
+  headers, timing, byte count, and a body with explicit encoding.
+  Keep this runner independent of workspace and secret IO.
+- Begin item 07 in [PLAN.md](PLAN.md): local collection/request YAML
+  files and token-protected CRUD. Cover temp-directory operations,
+  stable atomic writes, collisions, traversal, symlinks and corrupt
+  YAML. Then 08: environments, secret resolution and durable bounded
+  history, excluding resolved credentials, query values and bodies
+  from history. Continue with items 09–13. Verify, update the plan and
+  progress, commit and push each separately, and hand off after about
+  two items. The web UI is still a shell and will consume the API in
+  later items. No AI configuration should be needed for local use.
